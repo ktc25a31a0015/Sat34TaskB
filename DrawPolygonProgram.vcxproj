@@ -18,11 +18,45 @@
       <Platform>x64</Platform>
     </ProjectConfiguration>
   </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Code\CommandAllocator.cpp" />
+    <ClCompile Include="Code\CommandList.cpp" />
+    <ClCompile Include="Code\CommandQueue.cpp" />
+    <ClCompile Include="Code\DescriptorHeap.cpp" />
+    <ClCompile Include="Code\Device.cpp" />
+    <ClCompile Include="Code\DXGI.cpp" />
+    <ClCompile Include="Code\Fence.cpp" />
+    <ClCompile Include="Code\main.cpp" />
+    <ClCompile Include="Code\PipelineStateObject.cpp" />
+    <ClCompile Include="Code\RenderTarget.cpp" />
+    <ClCompile Include="Code\RootSignature.cpp" />
+    <ClCompile Include="Code\Shader.cpp" />
+    <ClCompile Include="Code\SwapChain.cpp" />
+    <ClCompile Include="Code\Triangle.cpp" />
+    <ClCompile Include="Code\Window.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Code\CommandAllocator.h" />
+    <ClInclude Include="Code\CommandList.h" />
+    <ClInclude Include="Code\CommandQueue.h" />
+    <ClInclude Include="Code\DescriptorHeap.h" />
+    <ClInclude Include="Code\Device.h" />
+    <ClInclude Include="Code\DXGI.h" />
+    <ClInclude Include="Code\Fence.h" />
+    <ClInclude Include="Code\PipelineStateObject.h" />
+    <ClInclude Include="Code\RenderTarget.h" />
+    <ClInclude Include="Code\resource.h" />
+    <ClInclude Include="Code\RootSignature.h" />
+    <ClInclude Include="Code\Shader.h" />
+    <ClInclude Include="Code\SwapChain.h" />
+    <ClInclude Include="Code\Triangle.h" />
+    <ClInclude Include="Code\Window.h" />
+  </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
-    <ProjectGuid>{f631d248-ab85-4990-aceb-fb1afd1fa7b6}</ProjectGuid>
-    <RootNamespace>DrawPolygonProgram</RootNamespace>
+    <ProjectGuid>{8a770562-c900-4c38-8170-db4147ba04ed}</ProjectGuid>
+    <RootNamespace>windowapp</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
@@ -30,14 +64,14 @@
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
     <PlatformToolset>v143</PlatformToolset>
-    <CharacterSet>Unicode</CharacterSet>
+    <CharacterSet>MultiByte</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
     <PlatformToolset>v143</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
-    <CharacterSet>Unicode</CharacterSet>
+    <CharacterSet>MultiByte</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
@@ -76,9 +110,10 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
     <Link>
-      <SubSystem>Console</SubSystem>
+      <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
   </ItemDefinitionGroup>
@@ -90,9 +125,10 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
     <Link>
-      <SubSystem>Console</SubSystem>
+      <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
   </ItemDefinitionGroup>
@@ -120,35 +156,10 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
     <Link>
-      <SubSystem>Console</SubSystem>
+      <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
   </ItemDefinitionGroup>
-  <ItemGroup>
-    <ClCompile Include="CommandAllocator.cpp" />
-    <ClCompile Include="CommandList.cpp" />
-    <ClCompile Include="CommandQueue.cpp" />
-    <ClCompile Include="DescriptorHeap.cpp" />
-    <ClCompile Include="Device.cpp" />
-    <ClCompile Include="DXGI.cpp" />
-    <ClCompile Include="Fence.cpp" />
-    <ClCompile Include="main.cpp" />
-    <ClCompile Include="RenderTarget.cpp" />
-    <ClCompile Include="SwapChain.cpp" />
-    <ClCompile Include="Window.cpp" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="CommandAllocator.h" />
-    <ClInclude Include="CommandList.h" />
-    <ClInclude Include="CommandQueue.h" />
-    <ClInclude Include="DescriptorHeap.h" />
-    <ClInclude Include="Device.h" />
-    <ClInclude Include="DXGI.h" />
-    <ClInclude Include="Fence.h" />
-    <ClInclude Include="RenderTarget.h" />
-    <ClInclude Include="SwapChain.h" />
-    <ClInclude Include="Window.h" />
-  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

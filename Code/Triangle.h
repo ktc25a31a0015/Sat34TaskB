@@ -1,0 +1,32 @@
+#pragma once
+
+#include "d3d12.h"
+#include "DirectXMath.h"
+#include "Device.h"
+#include "CommandList.h"
+
+#include <wrl/client.h>
+
+using Microsoft::WRL::ComPtr;
+
+struct Vertex
+{
+	DirectX::XMFLOAT3 position; // 頂点座標 (x, y, z)
+	DirectX::XMFLOAT4 color; // 頂点色 (r, g, b, a)
+};
+
+class Triangle final
+{
+public:
+	Triangle() = default;
+	~Triangle() = default;
+
+private:
+	ComPtr<ID3D12Resource> _vertexBuffer{};
+
+	D3D12_VERTEX_BUFFER_VIEW _vertexBufferView = {};
+
+public:
+	bool create(const Device& Device) noexcept;
+	void draw(const CommandList& commandList) noexcept;
+};

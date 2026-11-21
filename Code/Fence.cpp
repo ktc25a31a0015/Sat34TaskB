@@ -14,7 +14,7 @@ bool Fence::create(const Device& device) noexcept {
 	// GPU 同期用のイベントハンドルを作成
 	_waitGpuEvent = CreateEvent(nullptr, false, false, "WAIT_GPU");
 	if (!_waitGpuEvent) {
-		assert(false, "GPU 同期用のイベントハンドルの作成に失敗しました。");
+		assert(false && "GPU 同期用のイベントハンドルの作成に失敗しました。");
 
 		return false;
 	}
