@@ -127,7 +127,7 @@ public:
 			return false;
 		}
 
-		if (!_pipelineStateObjctInstance.create(_deviceInstance, _shaderInstance)) {
+		if (!_pipelineStateObjctInstance.create(_deviceInstance, _shaderInstance, _rootSignatureInstance)) {
 			assert(false && "パイプラインステートオブジェクトの作成に失敗しました。");
 
 			return false;

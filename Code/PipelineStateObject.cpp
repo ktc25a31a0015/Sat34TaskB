@@ -1,6 +1,6 @@
 #include "PipelineStateObject.h"
 
-bool PipelineStateObject::create(const Device& device, const Shader& shader) {
+bool PipelineStateObject::create(const Device& device, const Shader& shader, const RootSignature& rootSignature) {
 	D3D12_INPUT_ELEMENT_DESC inputElementDescs[] = {
 		{
 			"POSITION",									// セマンティック名
@@ -24,6 +24,8 @@ bool PipelineStateObject::create(const Device& device, const Shader& shader) {
 
 	D3D12_GRAPHICS_PIPELINE_STATE_DESC psoDesc = {};
 	psoDesc.InputLayout = { inputElementDescs, _countof(inputElementDescs) };
+
+	psoDesc.pRootSignature = rootSignature.get().Get();
 
 	psoDesc.VS = { shader.vertexShader().Get()->GetBufferPointer(), shader.vertexShader().Get()->GetBufferSize()};
 	psoDesc.PS = { shader.pixelShader().Get()->GetBufferPointer(), shader.pixelShader().Get()->GetBufferSize()};
@@ -68,8 +70,7 @@ bool PipelineStateObject::create(const Device& device, const Shader& shader) {
 	psoDesc.SampleDesc.Count = 1;
 
 	// PSO作成
-	ID3D12PipelineState* pipelineState;
-	device.get()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pipelineState));
+	device.get()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&_pipelineState));
 
 	return true;
 }

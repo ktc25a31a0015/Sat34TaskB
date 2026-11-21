@@ -20,6 +20,6 @@ private:
 	ComPtr<ID3D12PipelineState> _pipelineState;
 
 public:
-	bool create(const Device& device, const Shader& shader);
+	bool create(const Device& device, const Shader& shader, const RootSignature& rootSignature);
 	ComPtr<ID3D12PipelineState> get() const noexcept { return _pipelineState; };
 };

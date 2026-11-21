@@ -82,5 +82,5 @@ void Triangle::draw(const CommandList& commandList) noexcept {
 	commandList.get()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	// •`‰æƒRƒ}ƒ“ƒh
-	commandList.get()->DrawIndexedInstanced(3, 1, 0, 0, 0);
+	commandList.get()->DrawInstanced(3, 1, 0, 0);
 }

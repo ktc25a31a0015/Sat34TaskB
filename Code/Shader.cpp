@@ -10,7 +10,7 @@ bool Shader::create() {
 
 	// 頂点シェーダーのコンパイル
 	auto res = D3DCompileFromFile(
-		L"VertexShader.hlsl",	// ソースファイル
+		L"Code\\VertexShader.hlsl",	// ソースファイル
 		nullptr,				// マクロ定義
 		nullptr,				// インクルードハンドラ
 		"vs",					// エントリーポイント
@@ -20,14 +20,21 @@ bool Shader::create() {
 		&_vertexShader,			// コンパイル結果
 		&error					// エラー情報
 	);
-	if (FAILED(res)) {
-		char* p = static_cast<char*>(error.Get()->GetBufferPointer());
-		assert(false && "頂点シェーダーのコンパイルに失敗しました");
+	if (FAILED(res))
+	{
+		if (error)
+		{
+			OutputDebugStringA(
+				static_cast<const char*>(error->GetBufferPointer())
+			);
+		}
+
+		return false;
 	}
 
 	// ピクセルシェーダーのコンパイル
 	res = D3DCompileFromFile(
-		L"PixelShader.hlsl",
+		L"Code\\PixelShader.hlsl",
 		nullptr,
 		nullptr,
 		"ps",
@@ -37,9 +44,16 @@ bool Shader::create() {
 		&_pixelShader,
 		&error
 	);
-	if (FAILED(res)) {
-		char* p = static_cast<char*>(error.Get()->GetBufferPointer());
-		assert(false && "ピクセルシェーダーのコンパイルに失敗しました");
+	if (FAILED(res))
+	{
+		if (error)
+		{
+			OutputDebugStringA(
+				static_cast<const char*>(error->GetBufferPointer())
+			);
+		}
+
+		return false;
 	}
 
 	return true;
