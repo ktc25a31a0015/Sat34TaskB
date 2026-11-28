@@ -24,9 +24,7 @@ bool Shader::create() {
 	{
 		if (error)
 		{
-			OutputDebugStringA(
-				static_cast<const char*>(error->GetBufferPointer())
-			);
+			assert(false && static_cast<const char*>(error->GetBufferPointer()));
 		}
 
 		return false;
@@ -48,9 +46,7 @@ bool Shader::create() {
 	{
 		if (error)
 		{
-			OutputDebugStringA(
-				static_cast<const char*>(error->GetBufferPointer())
-			);
+			assert(false && static_cast<const char*>(error->GetBufferPointer()));
 		}
 
 		return false;

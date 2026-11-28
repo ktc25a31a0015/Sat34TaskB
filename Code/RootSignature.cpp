@@ -28,9 +28,8 @@ bool RootSignature::create(const Device& device) {
 
     if (FAILED(hr)) {
         if (error) {
-            OutputDebugStringA(
-                (const char*)error->GetBufferPointer()
-            );
+            assert(false && (const char*)error->GetBufferPointer());
+
             error->Release();
         }
 
