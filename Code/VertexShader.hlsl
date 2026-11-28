@@ -9,6 +9,7 @@ struct VSOutput {
 };
 
 VSOutput vs(VSInput input) {
+	// 出力フォーマット型の変数宣言
 	VSOutput output;
 
 	// 3D 座標を同次座標に変換

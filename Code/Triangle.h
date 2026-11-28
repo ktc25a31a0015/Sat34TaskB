@@ -23,10 +23,15 @@ public:
 
 private:
 	ComPtr<ID3D12Resource> _vertexBuffer{};
+	ComPtr<ID3D12Resource> _indexBuffer{};
 
 	D3D12_VERTEX_BUFFER_VIEW _vertexBufferView = {};
+	D3D12_INDEX_BUFFER_VIEW _indexBufferView = {};
 
 public:
 	bool create(const Device& Device) noexcept;
+	bool createVertexBuffer(const Device& device) noexcept;
+	bool createIndexBuffer(const Device& Device) noexcept;
+
 	void draw(const CommandList& commandList) noexcept;
 };
