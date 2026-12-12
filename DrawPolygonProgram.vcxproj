@@ -24,9 +24,12 @@
     <ClCompile Include="Code\CommandQueue.cpp" />
     <ClCompile Include="Code\DescriptorHeap.cpp" />
     <ClCompile Include="Code\Device.cpp" />
+    <ClCompile Include="Code\DirectX\ConstantBuffer.cpp" />
     <ClCompile Include="Code\DXGI.cpp" />
     <ClCompile Include="Code\Fence.cpp" />
     <ClCompile Include="Code\main.cpp" />
+    <ClCompile Include="Code\Object\Camera.cpp" />
+    <ClCompile Include="Code\Object\Object.cpp" />
     <ClCompile Include="Code\PipelineStateObject.cpp" />
     <ClCompile Include="Code\RenderTarget.cpp" />
     <ClCompile Include="Code\RootSignature.cpp" />
@@ -41,8 +44,11 @@
     <ClInclude Include="Code\CommandQueue.h" />
     <ClInclude Include="Code\DescriptorHeap.h" />
     <ClInclude Include="Code\Device.h" />
+    <ClInclude Include="Code\DirectX\ConstantBuffer.h" />
     <ClInclude Include="Code\DXGI.h" />
     <ClInclude Include="Code\Fence.h" />
+    <ClInclude Include="Code\Object\Camera.h" />
+    <ClInclude Include="Code\Object\Object.h" />
     <ClInclude Include="Code\PipelineStateObject.h" />
     <ClInclude Include="Code\RenderTarget.h" />
     <ClInclude Include="Code\resource.h" />

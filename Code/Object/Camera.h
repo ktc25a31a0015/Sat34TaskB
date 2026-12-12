@@ -1,0 +1,32 @@
+#pragma once
+
+#include <DirectXMath.h>
+
+class Camera final {
+public:
+	Camera() = default;
+	~Camera() = default;
+
+public:
+	struct ConstBufferData {
+		DirectX::XMMATRIX _view{};
+		DirectX::XMMATRIX _projection{};
+	};
+
+private:
+	DirectX::XMMATRIX _view{};
+	DirectX::XMMATRIX _projection{};
+
+	DirectX::XMFLOAT3 _position{};	// カメラの位置
+	DirectX::XMFLOAT3 _target{};	// カメラの注視点
+	DirectX::XMFLOAT3 _up{};		// カメラの上方向
+
+public:
+	void initialize() noexcept;
+
+	void update() noexcept;
+
+	DirectX::XMMATRIX XM_CALLCONV viewMatrix() const noexcept;
+
+	DirectX::XMMATRIX XM_CALLCONV projection() const noexcept;
+};

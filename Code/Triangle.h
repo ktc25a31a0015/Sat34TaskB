@@ -21,6 +21,12 @@ public:
 	Triangle() = default;
 	~Triangle() = default;
 
+public:
+	struct ConstantBufferData {
+		DirectX::XMMATRIX _world{};
+		DirectX::XMFLOAT4 _color{};
+	};
+
 private:
 	ComPtr<ID3D12Resource> _vertexBuffer{};
 	ComPtr<ID3D12Resource> _indexBuffer{};

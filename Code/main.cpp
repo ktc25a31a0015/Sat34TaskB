@@ -13,6 +13,9 @@
 #include "Shader.h"
 #include "RootSignature.h"
 #include "PipelineStateObject.h"
+#include "Object/Object.h"
+#include "Object/Camera.h"
+#include "DirectX/ConstantBuffer.h"
 
 #include <cassert>
 
@@ -39,7 +42,14 @@ private:
 	RootSignature _rootSignatureInstance{};
 	Shader _shaderInstance{};
 	PipelineStateObject _pipelineStateObjctInstance{};
+	DescriptorHeap _constantBufferDescriptorHeapInstance{};
+
 	Triangle _triangleInstance{};
+	Object _triangleObjInstance{};
+	ConstantBuffer _triangleConstantBufferInstance{};
+
+	Camera _cameraInstance{};
+	ConstantBuffer _cameraConstantBufferInstance{};
 
 public:
 	bool initialize(HINSTANCE instance) noexcept {
@@ -133,6 +143,33 @@ public:
 			return false;
 		}
 
+		// カメラの生成
+		_cameraInstance.initialize();
+
+		// 定数バッファ用ディスクリプタヒープの生成
+		// 定数バッファ要は CBV_SRV_UAV タイプで２つ分確保
+		if (!_constantBufferDescriptorHeapInstance.create(_deviceInstance, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 2, false)) {
+			assert(false && "定数バッファ用ディスクリプタヒープの生成に失敗しました");
+
+			return false;
+		}
+
+		// カメラ用コンスタントバッファの生成
+		// カメラ用はディスクリプタヒープの先頭に生成
+		if (!_cameraConstantBufferInstance.create(_deviceInstance, _constantBufferDescriptorHeapInstance, sizeof(Camera::ConstBufferData), 0)) {
+			assert(false && "カメラ用コンスタントバッファの生成に失敗しました");
+
+			return false;
+		}
+
+		// 三角形ポリゴン用コンスタントバッファの生成
+		// 三角形ポリゴン用はディスクリプタヒープの２番目に生成
+		if (!_triangleConstantBufferInstance.create(_deviceInstance, _constantBufferDescriptorHeapInstance, sizeof(Triangle::ConstantBufferData), 1)) {
+			assert(false && "三角形ポリゴン用コンスタントバッファの生成に失敗しました");
+
+			return false;
+		}
+
 		return true;
 	}
 
@@ -185,6 +222,31 @@ public:
 			scissorRect.right = w;
 			scissorRect.bottom = h;
 			_commandListInstance.get()->RSSetScissorRects(1, &scissorRect);
+
+			// コンスタントバッファ用ディスクリプタヒープの設定
+			ID3D12DescriptorHeap* p[] = { _constantBufferDescriptorHeapInstance.get().Get() };
+			_commandListInstance.get()->SetDescriptorHeaps(1, p);
+
+			// カメラのコンスタントバッファへデータ転送
+			Camera::ConstBufferData cameraData{
+				DirectX::XMMatrixTranspose(_cameraInstance.viewMatrix()),
+				DirectX::XMMatrixTranspose(_cameraInstance.projection())
+			};
+			UINT8* pCameraData{};
+			_cameraConstantBufferInstance.constantBuffer().Get()->Map(0, nullptr, reinterpret_cast<void**>(&pCameraData));
+			memcpy_s(pCameraData, sizeof(cameraData), &cameraData, sizeof(cameraData));
+			_cameraConstantBufferInstance.constantBuffer()->Unmap(0, nullptr);
+			_commandListInstance.get()->SetGraphicsRootDescriptorTable(0, _cameraConstantBufferInstance.getGpuDescriptorHandle());
+
+			// 三角形ポリゴンのコンスタントバッファへデータ転送
+			Triangle::ConstantBufferData triangleData{
+				DirectX::XMMatrixTranspose(_triangleObjInstance.world()),
+				_triangleObjInstance.color() };
+			UINT8* pTriangleData{};
+			_triangleConstantBufferInstance.constantBuffer().Get()->Map(0, nullptr, reinterpret_cast<void**>(&pTriangleData));
+			memcpy_s(pTriangleData, sizeof(triangleData), &triangleData, sizeof(triangleData));
+			_triangleConstantBufferInstance.constantBuffer()->Unmap(0, nullptr);
+			_commandListInstance.get()->SetGraphicsRootDescriptorTable(1, _triangleConstantBufferInstance.getGpuDescriptorHandle());
 
 			// ポリゴンの描画
 			_triangleInstance.draw(_commandListInstance);
