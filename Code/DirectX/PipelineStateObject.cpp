@@ -2,6 +2,93 @@
 
 #include <cassert>
 
+namespace {
+	// 不透明描画
+	constexpr D3D12_RENDER_TARGET_BLEND_DESC opaqueDesc = {
+		FALSE,                        // ブレンドの有効性（論理操作との同時有効は不可能）
+		FALSE,                        // 論理操作の有効性（ブレンドとの同時有効は不可能）
+		D3D12_BLEND_ONE,              // 出力する RGB 値に実行する操作
+		D3D12_BLEND_ZERO,             // 現在の RGB 値に実行する操作
+		D3D12_BLEND_OP_ADD,           // RGB の合成方法
+		D3D12_BLEND_ONE,              // 出力するアルファ値に実行する操作
+		D3D12_BLEND_ZERO,             // 現在のアルファ値に実行する操作
+		D3D12_BLEND_OP_ADD,           // アルファの合成方法
+		D3D12_LOGIC_OP_NOOP,          // 構成する論理操作
+		D3D12_COLOR_WRITE_ENABLE_ALL, // RGBA のどれを書き込むか
+	};
+
+	// 半透明合成
+	// ガラスや水、パーティクルエフェクトなどの表現に使用する
+
+	/* ※描画する際の注意点
+	* 
+	* 深度書き込みを無効化する（ DepthWriteMask = ZERO ）
+	* 深度テストは有効にする（ DepthEnable = TRUE ）
+	* 不透明オブジェクトを先に描画する
+	* 半透明オブジェクトは奥から手前の順で描画する
+	* ソート処理による描画順制御が必要
+	*/
+	constexpr D3D12_RENDER_TARGET_BLEND_DESC alphaDesc = {
+		TRUE,
+		FALSE,
+		D3D12_BLEND_SRC_ALPHA,
+		D3D12_BLEND_INV_SRC_ALPHA, // INV = Inverse（ 1 - アルファ値）
+		D3D12_BLEND_OP_ADD,
+		D3D12_BLEND_ONE,
+		D3D12_BLEND_ZERO,
+		D3D12_BLEND_OP_ADD,
+		D3D12_LOGIC_OP_NOOP,
+		D3D12_COLOR_WRITE_ENABLE_ALL,
+	};
+
+	// 加算合成
+	// 光や炎、爆発などの発光表現に使用する
+	// 重ねるほど明るくなる特性を持つ
+	constexpr D3D12_RENDER_TARGET_BLEND_DESC additiveDesc = {
+		TRUE,
+		FALSE,
+		D3D12_BLEND_DEST_COLOR,
+		D3D12_BLEND_ONE,
+		D3D12_BLEND_OP_ADD,
+		D3D12_BLEND_ONE,
+		D3D12_BLEND_ZERO,
+		D3D12_BLEND_OP_ADD,
+		D3D12_LOGIC_OP_NOOP,
+		D3D12_COLOR_WRITE_ENABLE_ALL,
+	};
+
+	// 乗算合成
+	// 影や暗闇の表現、色の調整に使用する
+	// 重ねるほど暗くなる特性を持つ
+	constexpr D3D12_RENDER_TARGET_BLEND_DESC multiplyDesc = {
+		TRUE,
+		FALSE,
+		D3D12_BLEND_DEST_COLOR,
+		D3D12_BLEND_ZERO,
+		D3D12_BLEND_OP_ADD,
+		D3D12_BLEND_ONE,
+		D3D12_BLEND_ZERO,
+		D3D12_BLEND_OP_ADD,
+		D3D12_LOGIC_OP_NOOP,
+		D3D12_COLOR_WRITE_ENABLE_ALL,
+	};
+
+	// 減算合成
+	// 特殊なエフェクトや色の反転表現に使用する
+	constexpr D3D12_RENDER_TARGET_BLEND_DESC subtractDesc = {
+		TRUE,
+		FALSE,
+		D3D12_BLEND_SRC_ALPHA,
+		D3D12_BLEND_ONE,
+		D3D12_BLEND_OP_REV_SUBTRACT,
+		D3D12_BLEND_ONE,
+		D3D12_BLEND_ZERO,
+		D3D12_BLEND_OP_ADD,
+		D3D12_LOGIC_OP_NOOP,
+		D3D12_COLOR_WRITE_ENABLE_ALL,
+	};
+}
+
 bool PipelineStateObject::create(const Device& device, const Shader& shader, const RootSignature& rootSignature) noexcept {
 	D3D12_INPUT_ELEMENT_DESC inputElementDescs[] = {
 		{
@@ -41,23 +128,11 @@ bool PipelineStateObject::create(const Device& device, const Shader& shader, con
 
 	// ブレンドステート
 	// 描画結果の合成方法を設定する
-	const D3D12_RENDER_TARGET_BLEND_DESC defRenderTargetBlendDesc = {
-		FALSE,                        // ブレンド無効（不透明描画）
-		FALSE,                        // 論理演算ブレンド無効
-		D3D12_BLEND_ONE,              // 描画元の色をそのまま使う
-		D3D12_BLEND_ZERO,             // 描画先の色を無視する
-		D3D12_BLEND_OP_ADD,           // 色の合成方式（加算）
-		D3D12_BLEND_ONE,              // 描画元のアルファをそのまま使う
-		D3D12_BLEND_ZERO,             // 描画先のアルファを無視する
-		D3D12_BLEND_OP_ADD,           // アルファの合成方式（加算）
-		D3D12_LOGIC_OP_NOOP,          // 論理演算なし
-		D3D12_COLOR_WRITE_ENABLE_ALL, // RGBA 全チャンネルに書き込む
-	};
 	D3D12_BLEND_DESC blendDesc{};
 	blendDesc.AlphaToCoverageEnable  = false; // アルファ値を MSAA（Multi-Sample Anti-Aliasing）のカバレッジに変換する機能（通常は FALSE）
 	blendDesc.IndependentBlendEnable = false; // 各レンダーターゲットに独立したブレンド設定を使うか（FALSE = 全て[0]番の設定を使う）
 	for (UINT i = 0; i < D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT; ++i) {
-		blendDesc.RenderTarget[i] = defRenderTargetBlendDesc;
+		blendDesc.RenderTarget[i] = opaqueDesc;
 	}
 
 	// パイプラインステート
