@@ -19,6 +19,6 @@ private:
 public:
 	bool create();
 
-	ComPtr<ID3DBlob> vertexShader() const noexcept { return _vertexShader; };
-	ComPtr<ID3DBlob> pixelShader() const noexcept { return _pixelShader; };
+	ComPtr<ID3DBlob> vertexShader() const noexcept;
+	ComPtr<ID3DBlob> pixelShader() const noexcept;
 };

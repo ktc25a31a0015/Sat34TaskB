@@ -8,16 +8,17 @@ bool ConstantBuffer::create(const Device& device, const DescriptorHeap& heap, UI
 
 	// バッファリソースの作成
 	D3D12_HEAP_PROPERTIES heapProps{};
-	heapProps.Type = D3D12_HEAP_TYPE_UPLOAD;
+	heapProps.Type	= D3D12_HEAP_TYPE_UPLOAD;
+
 	D3D12_RESOURCE_DESC resourceDesc{};
-	resourceDesc.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
-	resourceDesc.Width = size;
-	resourceDesc.Height = 1;
-	resourceDesc.DepthOrArraySize = 1;
-	resourceDesc.MipLevels = 1;
-	resourceDesc.Format = DXGI_FORMAT_UNKNOWN;
-	resourceDesc.SampleDesc.Count = 1;
-	resourceDesc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+	resourceDesc.Dimension			= D3D12_RESOURCE_DIMENSION_BUFFER;
+	resourceDesc.Width				= size;
+	resourceDesc.Height				= 1;
+	resourceDesc.DepthOrArraySize	= 1;
+	resourceDesc.MipLevels			= 1;
+	resourceDesc.Format				= DXGI_FORMAT_UNKNOWN;
+	resourceDesc.SampleDesc.Count	= 1;
+	resourceDesc.Layout				= D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 
 	const auto res = device.get()->CreateCommittedResource(
 		&heapProps,
@@ -43,8 +44,8 @@ bool ConstantBuffer::create(const Device& device, const DescriptorHeap& heap, UI
 
 	// コンスタントバッファビューの設定
 	D3D12_CONSTANT_BUFFER_VIEW_DESC cbvDesc{};
-	cbvDesc.BufferLocation = _constantBuffer->GetGPUVirtualAddress();
-	cbvDesc.SizeInBytes = size;
+	cbvDesc.BufferLocation	= _constantBuffer->GetGPUVirtualAddress();
+	cbvDesc.SizeInBytes		= size;
 
 	// ディスクリプタのサイズを取得
 	UINT cbvDescriptorSize = device.get()->GetDescriptorHandleIncrementSize(heap.getType());
@@ -59,6 +60,7 @@ bool ConstantBuffer::create(const Device& device, const DescriptorHeap& heap, UI
 
 	// GPU用ディスクリプタハンドルを保存
 	_gpuHandle = heap.get()->GetGPUDescriptorHandleForHeapStart();
+
 	// 指定されたインデックス分ハンドルを進める
 	_gpuHandle.ptr += descriptorIndex * cbvDescriptorSize;
 

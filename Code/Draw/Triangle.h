@@ -1,9 +1,9 @@
 #pragma once
 
+#include "../DirectX/CommandList.h"
+#include "../DirectX/Device.h"
 #include "d3d12.h"
 #include "DirectXMath.h"
-#include "Device.h"
-#include "CommandList.h"
 
 #include <wrl/client.h>
 

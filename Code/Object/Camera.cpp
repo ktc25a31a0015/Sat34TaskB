@@ -3,8 +3,8 @@
 #include <cmath>
 
 namespace {
-	constexpr float _eyeMoveSpeed = 0.06f;		// カメラの移動速度
-	constexpr float _destTargetToView = -5.f;	// 注視点からカメラまでの距離
+	constexpr float _eyeMoveSpeed		= 0.06f; // カメラの移動速度
+	constexpr float _destTargetToView	= -5.f;	 // 注視点からカメラまでの距離
 }
 
 void Camera::initialize() noexcept {

@@ -1,8 +1,8 @@
 #pragma once
 
-#include "DXGI.h"
+#include "../Window/Window.h"
 #include "CommandQueue.h"
-#include "Window.h"
+#include "DXGI.h"
 
 #include <wrl/client.h>
 

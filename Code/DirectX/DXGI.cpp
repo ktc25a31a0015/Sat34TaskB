@@ -6,6 +6,7 @@
 
 bool DXGI::setDisplayAdapter() noexcept {
 #if _DEBUG
+	// デバッグレイヤーで DirectX のエラー内容をより詳細に
 	ComPtr<ID3D12Debug> debug;
 	if (SUCCEEDED(D3D12GetDebugInterface(IID_PPV_ARGS(&debug)))) {
 		debug->EnableDebugLayer();

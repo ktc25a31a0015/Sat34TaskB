@@ -1,5 +1,5 @@
-#include "../Device.h"
-#include "../DescriptorHeap.h"
+#include "Device.h"
+#include "DescriptorHeap.h"
 
 #include <wrl/client.h>
 

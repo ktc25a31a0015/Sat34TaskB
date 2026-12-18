@@ -41,7 +41,7 @@ bool Triangle::createVertexBuffer(const Device& device) noexcept {
 		&resourceDesc,						// どんなリソースを作るか
 		D3D12_RESOURCE_STATE_GENERIC_READ,	// 初期状態
 		nullptr,							// クリア値
-		IID_PPV_ARGS(&_vertexBuffer)			// 作成されるリソース
+		IID_PPV_ARGS(&_vertexBuffer)		// 作成されるリソース
 	);
 	if (FAILED(res)) {
 		assert(false && "頂点バッファの作成に失敗");
@@ -71,8 +71,8 @@ bool Triangle::createVertexBuffer(const Device& device) noexcept {
 
 	// 描画の際に利用するビュー
 	_vertexBufferView.BufferLocation	= _vertexBuffer->GetGPUVirtualAddress(); // GPU から見た時のデータ格納アドレス（GPU 仮想アドレス）
-	_vertexBufferView.StrideInBytes		= sizeof(Vertex);						// １頂点のサイズ
-	_vertexBufferView.SizeInBytes		= vertexBufferSize;				// 全体のサイズ
+	_vertexBufferView.StrideInBytes		= sizeof(Vertex);						 // １頂点のサイズ
+	_vertexBufferView.SizeInBytes		= vertexBufferSize;						 // 全体のサイズ
 
 	return true;
 }
@@ -85,25 +85,25 @@ bool Triangle::createIndexBuffer(const Device& device) noexcept {
 
 	// ヒープの設定を指定
 	D3D12_HEAP_PROPERTIES heapProperty{};
-	heapProperty.Type = D3D12_HEAP_TYPE_UPLOAD;
-	heapProperty.CPUPageProperty = D3D12_CPU_PAGE_PROPERTY_UNKNOWN;
-	heapProperty.MemoryPoolPreference = D3D12_MEMORY_POOL_UNKNOWN;
-	heapProperty.CreationNodeMask = 1;
-	heapProperty.VisibleNodeMask = 1;
+	heapProperty.Type					= D3D12_HEAP_TYPE_UPLOAD;
+	heapProperty.CPUPageProperty		= D3D12_CPU_PAGE_PROPERTY_UNKNOWN;
+	heapProperty.MemoryPoolPreference	= D3D12_MEMORY_POOL_UNKNOWN;
+	heapProperty.CreationNodeMask		= 1;
+	heapProperty.VisibleNodeMask		= 1;
 
 	// リソースの設定
 	D3D12_RESOURCE_DESC resourceDesc{};
-	resourceDesc.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
-	resourceDesc.Alignment = 0;
-	resourceDesc.Width = indexBufferSize;
-	resourceDesc.Height = 1;
-	resourceDesc.DepthOrArraySize = 1;
-	resourceDesc.MipLevels = 1;
-	resourceDesc.Format = DXGI_FORMAT_UNKNOWN;
-	resourceDesc.SampleDesc.Count = 1;
+	resourceDesc.Dimension			= D3D12_RESOURCE_DIMENSION_BUFFER;
+	resourceDesc.Alignment			= 0;
+	resourceDesc.Width				= indexBufferSize;
+	resourceDesc.Height				= 1;
+	resourceDesc.DepthOrArraySize	= 1;
+	resourceDesc.MipLevels			= 1;
+	resourceDesc.Format				= DXGI_FORMAT_UNKNOWN;
+	resourceDesc.SampleDesc.Count	= 1;
 	resourceDesc.SampleDesc.Quality = 0;
-	resourceDesc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
-	resourceDesc.Flags = D3D12_RESOURCE_FLAG_NONE;
+	resourceDesc.Layout				= D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+	resourceDesc.Flags				= D3D12_RESOURCE_FLAG_NONE;
 
 	// インデックスバッファの生成
 	auto res = device.get()->CreateCommittedResource(

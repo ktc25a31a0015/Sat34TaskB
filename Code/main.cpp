@@ -1,21 +1,21 @@
-#include "Window.h"
+#include "Window/Window.h"
 
-#include "Device.h"
-#include "DXGI.h"
-#include "CommandAllocator.h"
-#include "CommandList.h"
-#include "CommandQueue.h"
-#include "SwapChain.h"
-#include "DescriptorHeap.h"
-#include "RenderTarget.h"
-#include "Fence.h"
-#include "Triangle.h"
-#include "Shader.h"
-#include "RootSignature.h"
-#include "PipelineStateObject.h"
-#include "Object/Object.h"
-#include "Object/Camera.h"
+#include "DirectX/CommandAllocator.h"
+#include "DirectX/CommandList.h"
+#include "DirectX/CommandQueue.h"
 #include "DirectX/ConstantBuffer.h"
+#include "DirectX/DescriptorHeap.h"
+#include "DirectX/Device.h"
+#include "DirectX/DXGI.h"
+#include "DirectX/Fence.h"
+#include "DirectX/PipelineStateObject.h"
+#include "DirectX/RenderTarget.h"
+#include "DirectX/RootSignature.h"
+#include "DirectX/Shader.h"
+#include "DirectX/SwapChain.h"
+#include "Draw/Triangle.h"
+#include "Object/Camera.h"
+#include "Object/Object.h"
 
 #include <cassert>
 
@@ -90,7 +90,7 @@ public:
 		}
 
 		if (!_renderTargetInstance.createBackBuffer(_deviceInstance, _swapChainInstance, _descriptorHeapInstance)) {
-			assert(false, "レンダーターゲットの作成に失敗しました。");
+			assert(false && "レンダーターゲットの作成に失敗しました。");
 
 			return false;
 		}
@@ -148,7 +148,7 @@ public:
 
 		// 定数バッファ用ディスクリプタヒープの生成
 		// 定数バッファ要は CBV_SRV_UAV タイプで２つ分確保
-		if (!_constantBufferDescriptorHeapInstance.create(_deviceInstance, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 2, false)) {
+		if (!_constantBufferDescriptorHeapInstance.create(_deviceInstance, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 2, true)) {
 			assert(false && "定数バッファ用ディスクリプタヒープの生成に失敗しました");
 
 			return false;
@@ -175,6 +175,12 @@ public:
 
 	void loop() noexcept {
 		while (_windowInsntance.messageLoop()) {
+			// カメラの更新
+			_cameraInstance.update();
+
+			// 三角形オブジェの更新
+			_triangleObjInstance.update();
+
 			const auto backBufferIndex = _swapChainInstance.get()->GetCurrentBackBufferIndex();
 
 			// 以前のフレームの GPU 処理が完了しているか確認して待機
@@ -207,20 +213,20 @@ public:
 			// ビューポート
 			const auto [w, h] = _windowInsntance.size();
 			D3D12_VIEWPORT viewport{};
-			viewport.TopLeftX = 0.f;
-			viewport.TopLeftY = 0.f;
-			viewport.Width = static_cast<float>(w);
-			viewport.Height = static_cast<float>(h);
-			viewport.MinDepth = 0.f;
-			viewport.MaxDepth = 1.f;
+			viewport.TopLeftX	= 0.f;
+			viewport.TopLeftY	= 0.f;
+			viewport.Width		= static_cast<float>(w);
+			viewport.Height		= static_cast<float>(h);
+			viewport.MinDepth	= 0.f;
+			viewport.MaxDepth	= 1.f;
 			_commandListInstance.get()->RSSetViewports(1, &viewport);
 
 			// シザー矩形
 			D3D12_RECT scissorRect{};
-			scissorRect.left = 0;
-			scissorRect.top = 0;
-			scissorRect.right = w;
-			scissorRect.bottom = h;
+			scissorRect.left	= 0;
+			scissorRect.top		= 0;
+			scissorRect.right	= w;
+			scissorRect.bottom	= h;
 			_commandListInstance.get()->RSSetScissorRects(1, &scissorRect);
 
 			// コンスタントバッファ用ディスクリプタヒープの設定
@@ -233,7 +239,7 @@ public:
 				DirectX::XMMatrixTranspose(_cameraInstance.projection())
 			};
 			UINT8* pCameraData{};
-			_cameraConstantBufferInstance.constantBuffer().Get()->Map(0, nullptr, reinterpret_cast<void**>(&pCameraData));
+			_cameraConstantBufferInstance.constantBuffer()->Map(0, nullptr, reinterpret_cast<void**>(&pCameraData));
 			memcpy_s(pCameraData, sizeof(cameraData), &cameraData, sizeof(cameraData));
 			_cameraConstantBufferInstance.constantBuffer()->Unmap(0, nullptr);
 			_commandListInstance.get()->SetGraphicsRootDescriptorTable(0, _cameraConstantBufferInstance.getGpuDescriptorHandle());
@@ -243,7 +249,7 @@ public:
 				DirectX::XMMatrixTranspose(_triangleObjInstance.world()),
 				_triangleObjInstance.color() };
 			UINT8* pTriangleData{};
-			_triangleConstantBufferInstance.constantBuffer().Get()->Map(0, nullptr, reinterpret_cast<void**>(&pTriangleData));
+			_triangleConstantBufferInstance.constantBuffer()->Map(0, nullptr, reinterpret_cast<void**>(&pTriangleData));
 			memcpy_s(pTriangleData, sizeof(triangleData), &triangleData, sizeof(triangleData));
 			_triangleConstantBufferInstance.constantBuffer()->Unmap(0, nullptr);
 			_commandListInstance.get()->SetGraphicsRootDescriptorTable(1, _triangleConstantBufferInstance.getGpuDescriptorHandle());
