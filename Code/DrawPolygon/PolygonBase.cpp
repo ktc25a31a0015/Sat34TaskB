@@ -1,30 +1,24 @@
-#include "Triangle.h"
+#include "PolygonBase.h"
 
 #include <cassert>
 
-bool Triangle::createVertexBuffer(const Device& device) noexcept {
-	Vertex triangleVertices[] = {
-		{ { 0.f, 0.5f, 0.f }, { 1.f, 0.f, 0.f, 1.f } },   // 上頂点（赤色）
-		{ { 0.5f, -0.5f, 0.f }, { 0.f, 1.f, 0.f, 1.f } }, // 右下頂点（緑色）
-		{ { -0.5f, -0.5f, 0.f }, { 0.f, 0.f, 1.f, 1.f } } // 左下頂点（青色）
-	};
-
+bool PolygonBase::createVertexBuffer(const Device& device) noexcept {
 	// 頂点データのサイズ
-	const auto vertexBufferSize = sizeof(triangleVertices);
+	const auto bufferSize = static_cast<UINT>(_vertices.size() * sizeof(Vertex));
 
 	// CPU からデータを送り込めるメモリの要求
-	D3D12_HEAP_PROPERTIES heapProperty{};
-	heapProperty.Type					= D3D12_HEAP_TYPE_UPLOAD;
-	heapProperty.CPUPageProperty		= D3D12_CPU_PAGE_PROPERTY_UNKNOWN;
-	heapProperty.MemoryPoolPreference	= D3D12_MEMORY_POOL_UNKNOWN;
-	heapProperty.CreationNodeMask		= 1;
-	heapProperty.VisibleNodeMask		= 1;
+	D3D12_HEAP_PROPERTIES heapProps{};
+	heapProps.Type					= D3D12_HEAP_TYPE_UPLOAD;
+	heapProps.CPUPageProperty		= D3D12_CPU_PAGE_PROPERTY_UNKNOWN;
+	heapProps.MemoryPoolPreference	= D3D12_MEMORY_POOL_UNKNOWN;
+	heapProps.CreationNodeMask		= 1;
+	heapProps.VisibleNodeMask		= 1;
 
 	// 頂点データ分のサイズの１次元バッファ
 	D3D12_RESOURCE_DESC resourceDesc{};
 	resourceDesc.Dimension			= D3D12_RESOURCE_DIMENSION_BUFFER;
 	resourceDesc.Alignment			= 0;
-	resourceDesc.Width				= vertexBufferSize;
+	resourceDesc.Width				= bufferSize;
 	resourceDesc.Height				= 1;
 	resourceDesc.DepthOrArraySize	= 1;
 	resourceDesc.MipLevels			= 1;
@@ -36,7 +30,7 @@ bool Triangle::createVertexBuffer(const Device& device) noexcept {
 
 	// 上の２つの条件でリソースを作成
 	auto res = device.get()->CreateCommittedResource(
-		&heapProperty,						// どこのメモリを使うか
+		&heapProps,							// どこのメモリを使うか
 		D3D12_HEAP_FLAG_NONE,				// ヒープフラグ
 		&resourceDesc,						// どんなリソースを作るか
 		D3D12_RESOURCE_STATE_GENERIC_READ,	// 初期状態
@@ -54,7 +48,7 @@ bool Triangle::createVertexBuffer(const Device& device) noexcept {
 	Vertex* data{};
 
 	// バッファをマップ (CPU から更新開始)
-	// VertexBuffer を直接利用するのでなく、data を介して更新するイメージ
+	// _vertexBuffer を直接利用するのでなく、data を介して更新するイメージ
 	res = _vertexBuffer->Map(0, nullptr, reinterpret_cast<void**>(&data));
 	if (FAILED(res)) {
 		assert(false && "頂点バッファのマップに失敗");
@@ -63,39 +57,37 @@ bool Triangle::createVertexBuffer(const Device& device) noexcept {
 	}
 
 	// 頂点データをコピー
-	memcpy(data, triangleVertices, vertexBufferSize);
+	memcpy(data, _vertices.data(), bufferSize);
 
 	// コピーが終わったためマップ解除（CPU から更新終了）
-	// これが終わると GPU から参照できるメモリ領域にコピー済みなので、triangleVerticesは不要になる
+	// これが終わると GPU から参照できるメモリ領域にコピー済みなので、_vertices は不要になる
 	_vertexBuffer->Unmap(0, nullptr);
 
 	// 描画の際に利用するビュー
-	_vertexBufferView.BufferLocation	= _vertexBuffer->GetGPUVirtualAddress(); // GPU から見た時のデータ格納アドレス（GPU 仮想アドレス）
-	_vertexBufferView.StrideInBytes		= sizeof(Vertex);						 // １頂点のサイズ
-	_vertexBufferView.SizeInBytes		= vertexBufferSize;						 // 全体のサイズ
+	_vertexBufferView.BufferLocation = _vertexBuffer->GetGPUVirtualAddress();	// GPU から見た時のデータ格納アドレス（GPU 仮想アドレス）
+	_vertexBufferView.StrideInBytes  = sizeof(Vertex);							// １頂点のサイズ
+	_vertexBufferView.SizeInBytes	 = bufferSize;								// 全体のサイズ
 
 	return true;
 }
 
-bool Triangle::createIndexBuffer(const Device& device) noexcept {
-	uint16_t triangleIndices[] = { 0, 1, 2 }; // 三角形を構成する頂点のインデックス
-
+bool PolygonBase::createIndexBuffer(const Device& device) noexcept {
 	// インデックスデータのサイズ
-	const auto indexBufferSize = sizeof(triangleIndices);
+	const auto bufferSize = static_cast<UINT>(_indices.size() * sizeof(uint16_t));
 
 	// ヒープの設定を指定
-	D3D12_HEAP_PROPERTIES heapProperty{};
-	heapProperty.Type					= D3D12_HEAP_TYPE_UPLOAD;
-	heapProperty.CPUPageProperty		= D3D12_CPU_PAGE_PROPERTY_UNKNOWN;
-	heapProperty.MemoryPoolPreference	= D3D12_MEMORY_POOL_UNKNOWN;
-	heapProperty.CreationNodeMask		= 1;
-	heapProperty.VisibleNodeMask		= 1;
+	D3D12_HEAP_PROPERTIES heapProps{};
+	heapProps.Type					= D3D12_HEAP_TYPE_UPLOAD;
+	heapProps.CPUPageProperty		= D3D12_CPU_PAGE_PROPERTY_UNKNOWN;
+	heapProps.MemoryPoolPreference	= D3D12_MEMORY_POOL_UNKNOWN;
+	heapProps.CreationNodeMask		= 1;
+	heapProps.VisibleNodeMask		= 1;
 
 	// リソースの設定
 	D3D12_RESOURCE_DESC resourceDesc{};
 	resourceDesc.Dimension			= D3D12_RESOURCE_DIMENSION_BUFFER;
 	resourceDesc.Alignment			= 0;
-	resourceDesc.Width				= indexBufferSize;
+	resourceDesc.Width				= bufferSize;
 	resourceDesc.Height				= 1;
 	resourceDesc.DepthOrArraySize	= 1;
 	resourceDesc.MipLevels			= 1;
@@ -107,7 +99,7 @@ bool Triangle::createIndexBuffer(const Device& device) noexcept {
 
 	// インデックスバッファの生成
 	auto res = device.get()->CreateCommittedResource(
-		&heapProperty,
+		&heapProps,
 		D3D12_HEAP_FLAG_NONE,
 		&resourceDesc,
 		D3D12_RESOURCE_STATE_GENERIC_READ,
@@ -129,19 +121,19 @@ bool Triangle::createIndexBuffer(const Device& device) noexcept {
 		return false;
 	}
 
-	memcpy_s(data, indexBufferSize, triangleIndices, indexBufferSize);
-	// ここまで来たら GPU が利用するメモリ領域（VRAM）にコピー済みなので、triangleIndices は不要になる
+	memcpy_s(data, bufferSize, _indices.data(), bufferSize);
+	// ここまで来たら GPU が利用するメモリ領域（ VRAM ）にコピー済みなので、_indices は不要になる
 	_indexBuffer->Unmap(0, nullptr);
 
 	// インデックスバッファビュー作成
 	_indexBufferView.BufferLocation = _indexBuffer->GetGPUVirtualAddress();
-	_indexBufferView.SizeInBytes	= indexBufferSize;
-	_indexBufferView.Format			= DXGI_FORMAT_R16_UINT; // triangleIndices の型が 16bit 符号なし整数なので R16_UINT
+	_indexBufferView.SizeInBytes	= bufferSize;
+	_indexBufferView.Format			= DXGI_FORMAT_R16_UINT; // _indices の型が 16bit 符号なし整数なので R16_UINT
 
 	return true;
 }
 
-bool Triangle::create(const Device& device) noexcept {
+bool PolygonBase::create(const Device& device) noexcept {
 	// 頂点バッファの生成
 	if (!createVertexBuffer(device)) return false;
 
@@ -151,7 +143,7 @@ bool Triangle::create(const Device& device) noexcept {
 	return true;
 }
 
-void Triangle::draw(const CommandList& commandList) noexcept {
+void PolygonBase::draw(const CommandList& commandList) noexcept {
 	// 頂点バッファの設定
 	commandList.get()->IASetVertexBuffers(0, 1, &_vertexBufferView);
 
@@ -159,8 +151,8 @@ void Triangle::draw(const CommandList& commandList) noexcept {
 	commandList.get()->IASetIndexBuffer(&_indexBufferView);
 
 	// プリミティブ形状の設定
-	commandList.get()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	commandList.get()->IASetPrimitiveTopology(_topology);
 
 	// 描画コマンド
-	commandList.get()->DrawIndexedInstanced(3, 1, 0, 0, 0);
+	commandList.get()->DrawIndexedInstanced(_vertexCount, 1, 0, 0, 0);
 }

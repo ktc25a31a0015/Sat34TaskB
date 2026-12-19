@@ -20,6 +20,8 @@ private:
 	float _move{}; // 移動用
 
 public:
+	void initialize(DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color) noexcept;
+
 	// オブジェの更新
 	void update() noexcept;
 

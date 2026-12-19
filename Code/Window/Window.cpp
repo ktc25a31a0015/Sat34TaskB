@@ -1,5 +1,7 @@
 #include "Window.h"
 
+#include "Input.h"
+
 namespace {
 	/**
 	 * @brief ウィンドウプロシージャ
@@ -52,8 +54,15 @@ bool Window::messageLoop() const noexcept {
 	while (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE)) {
 		if (msg.message == WM_QUIT) return false;
 
+		// メッセージ処理
 		TranslateMessage(&msg);
 		DispatchMessage(&msg);
+
+		// キー情報の取得
+		static byte keyState[256]{};
+		if (GetKeyboardState(keyState)) {
+			Input::instance().updateKeyState(keyState);
+		}
 	}
 
 	return true;

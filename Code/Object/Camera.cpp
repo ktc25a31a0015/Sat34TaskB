@@ -1,5 +1,7 @@
 #include "Camera.h"
 
+#include "../Window/Input.h"
+
 #include <cmath>
 
 namespace {
@@ -22,10 +24,20 @@ void Camera::initialize() noexcept {
 
 void Camera::update() noexcept {
 	static float angle = 0.f;
-	angle += _eyeMoveSpeed;
-	_position.x = _destTargetToView * std::sinf(angle);
-	_position.z = _destTargetToView * std::cosf(angle);
 
+	// 左右の矢印キーで移動
+	if (Input::instance().getKey(VK_LEFT)) {
+		angle += _eyeMoveSpeed;
+		_position.x = _destTargetToView * std::sinf(angle);
+		_position.z = _destTargetToView * std::cosf(angle);
+	}
+	else if (Input::instance().getKey(VK_RIGHT)) {
+		angle -= _eyeMoveSpeed;
+		_position.x = _destTargetToView * std::sinf(angle);
+		_position.z = _destTargetToView * std::cosf(angle);
+	}
+
+	// ビュー行列の計算
 	_view = DirectX::XMMatrixLookAtLH(
 		DirectX::XMLoadFloat3(&_position),
 		DirectX::XMLoadFloat3(&_target),

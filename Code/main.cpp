@@ -4,6 +4,7 @@
 #include "DirectX/CommandList.h"
 #include "DirectX/CommandQueue.h"
 #include "DirectX/ConstantBuffer.h"
+#include "DirectX/DepthBuffer.h"
 #include "DirectX/DescriptorHeap.h"
 #include "DirectX/Device.h"
 #include "DirectX/DXGI.h"
@@ -13,7 +14,9 @@
 #include "DirectX/RootSignature.h"
 #include "DirectX/Shader.h"
 #include "DirectX/SwapChain.h"
-#include "Draw/Triangle.h"
+#include "DrawPolygon/PolygonBase.h"
+#include "DrawPolygon/QuadPolygon.h"
+#include "DrawPolygon/TrianglePolygon.h"
 #include "Object/Camera.h"
 #include "Object/Object.h"
 
@@ -25,28 +28,35 @@ public:
 	~Application() = default;
 
 private:
-	Window _windowInsntance{};
-	DXGI _dxgiInstance{};
-	Device _deviceInstance{};
-	CommandQueue _commandQueueInstance{};
-	SwapChain _swapChainInstance{};
-	DescriptorHeap _descriptorHeapInstance{};
-	RenderTarget _renderTargetInstance{};
+	Window			 _windowInsntance{};
+	DXGI			 _dxgiInstance{};
+	Device			 _deviceInstance{};
+	CommandQueue	 _commandQueueInstance{};
+	SwapChain		 _swapChainInstance{};
+	DescriptorHeap	 _descriptorHeapInstance{};
+	RenderTarget	 _renderTargetInstance{};
 	CommandAllocator _commandAllocatorInstance[2]{};
-	CommandList _commandListInstance{};
+	CommandList		 _commandListInstance{};
 
-	Fence _fenceInstance{};
+	Fence  _fenceInstance{};
 	UINT64 _frameFenceValue[2]{};
 	UINT64 _nextFenceValue = 1;
 
-	RootSignature _rootSignatureInstance{};
-	Shader _shaderInstance{};
+	RootSignature		_rootSignatureInstance{};
+	Shader				_shaderInstance{};
 	PipelineStateObject _pipelineStateObjctInstance{};
-	DescriptorHeap _constantBufferDescriptorHeapInstance{};
+	DescriptorHeap		_constantBufferDescriptorHeapInstance{};
 
-	Triangle _triangleInstance{};
+	DescriptorHeap _depthBufferDescriptorHeapInstance{};
+	DepthBuffer _depthBufferInstance{};
+
+	TrianglePolygon _trianglePolyInstance{};
 	Object _triangleObjInstance{};
 	ConstantBuffer _triangleConstantBufferInstance{};
+
+	QuadPolygon _quadPolyInstance{};
+	Object _quadObjInstance{};
+	ConstantBuffer _quadConstantBufferInstance{};
 
 	Camera _cameraInstance{};
 	ConstantBuffer _cameraConstantBufferInstance{};
@@ -119,11 +129,19 @@ public:
 			return false;
 		}
 
-		if (!_triangleInstance.create(_deviceInstance)) {
+		if (!_trianglePolyInstance.create(_deviceInstance)) {
 			assert(false && "三角形ポリゴンの作成に失敗しました。");
 
 			return false;
 		}
+		_triangleObjInstance.initialize({ 0.2f, 0.f, -0.1f }, { 1, 1, 1, 1 });
+
+		if (!_quadPolyInstance.create(_deviceInstance)) {
+			assert(false && "四角形ポリゴンの作成に失敗しました。");
+
+			return false;
+		}
+		_quadObjInstance.initialize({ -0.2f, 0.f, 0.1f }, { 1, 1, 1, 1 });
 
 		if (!_rootSignatureInstance.create(_deviceInstance)) {
 			assert(false && "ルートシグネチャの作成に失敗しました。");
@@ -148,7 +166,7 @@ public:
 
 		// 定数バッファ用ディスクリプタヒープの生成
 		// 定数バッファ要は CBV_SRV_UAV タイプで２つ分確保
-		if (!_constantBufferDescriptorHeapInstance.create(_deviceInstance, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 2, true)) {
+		if (!_constantBufferDescriptorHeapInstance.create(_deviceInstance, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 3, true)) {
 			assert(false && "定数バッファ用ディスクリプタヒープの生成に失敗しました");
 
 			return false;
@@ -164,8 +182,30 @@ public:
 
 		// 三角形ポリゴン用コンスタントバッファの生成
 		// 三角形ポリゴン用はディスクリプタヒープの２番目に生成
-		if (!_triangleConstantBufferInstance.create(_deviceInstance, _constantBufferDescriptorHeapInstance, sizeof(Triangle::ConstantBufferData), 1)) {
+		if (!_triangleConstantBufferInstance.create(_deviceInstance, _constantBufferDescriptorHeapInstance, sizeof(PolygonBase::ConstBufferData), 1)) {
 			assert(false && "三角形ポリゴン用コンスタントバッファの生成に失敗しました");
+
+			return false;
+		}
+
+		// 四角形ポリゴン用コンスタントバッファの生成
+		// 四角形ポリゴン用はディスクリプタヒープの３番目に生成
+		if (!_quadConstantBufferInstance.create(_deviceInstance, _constantBufferDescriptorHeapInstance, sizeof(PolygonBase::ConstBufferData), 2)) {
+			assert(false && "四角形ポリゴン用コンスタントバッファの生成に失敗しました");
+
+			return false;
+		}
+
+		// デプスバッファ
+		// デプスバッファ用のディスクリプタヒープの作成
+		if (!_depthBufferDescriptorHeapInstance.create(_deviceInstance, D3D12_DESCRIPTOR_HEAP_TYPE_DSV, 1)) {
+			assert(false && "デプスバッファ用のディスクリプタヒープのの作成に失敗しました。");
+
+			return false;
+		}
+		// デプスバッファの作成
+		if (!_depthBufferInstance.create(_deviceInstance, _depthBufferDescriptorHeapInstance, _windowInsntance)) {
+			assert(false && "デプスバッファの作成に失敗しました。");
 
 			return false;
 		}
@@ -178,8 +218,9 @@ public:
 			// カメラの更新
 			_cameraInstance.update();
 
-			// 三角形オブジェの更新
+			// オブジェの更新
 			_triangleObjInstance.update();
+			_quadObjInstance.update();
 
 			const auto backBufferIndex = _swapChainInstance.get()->GetCurrentBackBufferIndex();
 
@@ -198,14 +239,15 @@ public:
 
 			// レンダーターゲットの設定
 			D3D12_CPU_DESCRIPTOR_HANDLE handles[] = { _renderTargetInstance.getDescriptorHandle(_deviceInstance, _descriptorHeapInstance, backBufferIndex) };
-			_commandListInstance.get()->OMSetRenderTargets(1, handles, false, nullptr);
+			// デプスバッファのハンドルも設定
+			D3D12_CPU_DESCRIPTOR_HANDLE depthHandle = _depthBufferInstance.getCpuDescriptorHandle();
+			_commandListInstance.get()->OMSetRenderTargets(1, handles, false, &depthHandle);
 
 			// レンダーターゲットのクリア
 			const float clearColor[] = { 0.2f, 0.2f, 0.2f, 1.f };
 			_commandListInstance.get()->ClearRenderTargetView(handles[0], clearColor, 0, nullptr);
-
-			// パイプライン
-			_commandListInstance.get()->SetPipelineState(_pipelineStateObjctInstance.get().Get());
+			// デプスバッファのクリア
+			_commandListInstance.get()->ClearDepthStencilView(depthHandle, D3D12_CLEAR_FLAG_DEPTH, 1.f, 0, 0, nullptr);
 
 			// ルートシグネチャ
 			_commandListInstance.get()->SetGraphicsRootSignature(_rootSignatureInstance.get().Get());
@@ -244,18 +286,39 @@ public:
 			_cameraConstantBufferInstance.constantBuffer()->Unmap(0, nullptr);
 			_commandListInstance.get()->SetGraphicsRootDescriptorTable(0, _cameraConstantBufferInstance.getGpuDescriptorHandle());
 
-			// 三角形ポリゴンのコンスタントバッファへデータ転送
-			Triangle::ConstantBufferData triangleData{
-				DirectX::XMMatrixTranspose(_triangleObjInstance.world()),
-				_triangleObjInstance.color() };
-			UINT8* pTriangleData{};
-			_triangleConstantBufferInstance.constantBuffer()->Map(0, nullptr, reinterpret_cast<void**>(&pTriangleData));
-			memcpy_s(pTriangleData, sizeof(triangleData), &triangleData, sizeof(triangleData));
-			_triangleConstantBufferInstance.constantBuffer()->Unmap(0, nullptr);
-			_commandListInstance.get()->SetGraphicsRootDescriptorTable(1, _triangleConstantBufferInstance.getGpuDescriptorHandle());
+			// パイプランステートの設定
+			_commandListInstance.get()->SetPipelineState(_pipelineStateObjctInstance.get().Get());
 
-			// ポリゴンの描画
-			_triangleInstance.draw(_commandListInstance);
+			{
+				// 四角形ポリゴンのコンスタントバッファへデータ転送
+				PolygonBase::ConstBufferData quadData{
+					DirectX::XMMatrixTranspose(_quadObjInstance.world()),
+					_quadObjInstance.color()
+				};
+				UINT8* pQuadData{};
+				_quadConstantBufferInstance.constantBuffer()->Map(0, nullptr, reinterpret_cast<void**>(&pQuadData));
+				memcpy_s(pQuadData, sizeof(quadData), &quadData, sizeof(quadData));
+				_quadConstantBufferInstance.constantBuffer()->Unmap(0, nullptr);
+				_commandListInstance.get()->SetGraphicsRootDescriptorTable(1, _quadConstantBufferInstance.getGpuDescriptorHandle());
+
+				// 四角形ポリゴンの描画
+				_quadPolyInstance.draw(_commandListInstance);
+			}
+
+			{
+				// 三角形ポリゴンのコンスタントバッファへデータ転送
+				PolygonBase::ConstBufferData triangleData{
+					DirectX::XMMatrixTranspose(_triangleObjInstance.world()),
+					_triangleObjInstance.color() };
+				UINT8* pTriangleData{};
+				_triangleConstantBufferInstance.constantBuffer()->Map(0, nullptr, reinterpret_cast<void**>(&pTriangleData));
+				memcpy_s(pTriangleData, sizeof(triangleData), &triangleData, sizeof(triangleData));
+				_triangleConstantBufferInstance.constantBuffer()->Unmap(0, nullptr);
+				_commandListInstance.get()->SetGraphicsRootDescriptorTable(1, _triangleConstantBufferInstance.getGpuDescriptorHandle());
+
+				// 三角形ポリゴンの描画
+				_trianglePolyInstance.draw(_commandListInstance);
+			}
 
 			// リソースバリアでレンダーターゲットを RenderTarget から Present へ変更
 			auto rtToP = resourceBarrier(_renderTargetInstance.get(backBufferIndex).Get(), D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);

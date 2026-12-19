@@ -33,11 +33,13 @@
     <ClCompile Include="Code\DirectX\RootSignature.cpp" />
     <ClCompile Include="Code\DirectX\Shader.cpp" />
     <ClCompile Include="Code\DirectX\SwapChain.cpp" />
-    <ClCompile Include="Code\Draw\Quad.cpp" />
-    <ClCompile Include="Code\Draw\Triangle.cpp" />
+    <ClCompile Include="Code\DrawPolygon\PolygonBase.cpp" />
+    <ClCompile Include="Code\DrawPolygon\QuadPolygon.cpp" />
+    <ClCompile Include="Code\DrawPolygon\TrianglePolygon.cpp" />
     <ClCompile Include="Code\main.cpp" />
     <ClCompile Include="Code\Object\Camera.cpp" />
     <ClCompile Include="Code\Object\Object.cpp" />
+    <ClCompile Include="Code\Window\Input.cpp" />
     <ClCompile Include="Code\Window\Window.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -55,10 +57,12 @@
     <ClInclude Include="Code\DirectX\RootSignature.h" />
     <ClInclude Include="Code\DirectX\Shader.h" />
     <ClInclude Include="Code\DirectX\SwapChain.h" />
-    <ClInclude Include="Code\Draw\Quad.h" />
-    <ClInclude Include="Code\Draw\Triangle.h" />
+    <ClInclude Include="Code\DrawPolygon\PolygonBase.h" />
+    <ClInclude Include="Code\DrawPolygon\QuadPolygon.h" />
+    <ClInclude Include="Code\DrawPolygon\TrianglePolygon.h" />
     <ClInclude Include="Code\Object\Camera.h" />
     <ClInclude Include="Code\Object\Object.h" />
+    <ClInclude Include="Code\Window\Input.h" />
     <ClInclude Include="Code\Window\Window.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
