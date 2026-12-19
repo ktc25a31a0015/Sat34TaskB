@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../DirectX/Device.h"
-#include "../DirectX/CommandList.h"
+#include "../../DirectX/Device.h"
+#include "../../DirectX/CommandList.h"
 
 #include <DirectXMath.h>
 #include <wrl/client.h>

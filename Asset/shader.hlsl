@@ -11,14 +11,19 @@ cbuffer ConstantBuffer : register(b1)
     float4 color;
 }
 
+Texture2D g_texture : register(t0);
+SamplerState g_sampler : register(s0);
+
 struct VSInput {
 	float3 position : POSITION; //入力：頂点座標
 	float4 color	: COLOR;	// 入力：頂点色
+	float2 uv		: TEXCOORD;	// 入力：UV 座標
 };
 
 struct VSOutput {
 	float4 position : SV_POSITION;	// 出力：変換後座標
 	float4 color	: COLOR;		// 出力：頂点色
+	float2 uv		: TEXCOORD;		// 出力：UV 座標
 };
 
 /* 頂点シェーダー */
@@ -37,6 +42,7 @@ VSOutput vs(VSInput input) {
 
 	// 色情報をそのまま次の段階に渡す
 	output.color = input.color;
+	output.uv = input.uv;
 
 	return output;
 }
@@ -44,6 +50,5 @@ VSOutput vs(VSInput input) {
 /* ピクセルシェーダー */
 float4 ps(VSOutput input) : SV_TARGET
 {
-	// ポリゴンの色と頂点色を乗算して出力
-    return input.color * color;
+	return g_texture.Sample(g_sampler, input.uv);
 }

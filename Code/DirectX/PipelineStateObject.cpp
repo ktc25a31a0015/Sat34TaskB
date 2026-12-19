@@ -96,7 +96,7 @@ bool PipelineStateObject::create(const Device& device, const Shader& shader, con
 			0,											// セマンティックインデックス
 			DXGI_FORMAT_R32G32B32_FLOAT,				// データ形式
 			0,											// 入力スロット
-			0,											// バイトオフセット
+			D3D12_APPEND_ALIGNED_ELEMENT,				// バイトオフセット
 			D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA,	// 分類
 			0											// インスタンスデータ歩進値
 		},
@@ -105,7 +105,16 @@ bool PipelineStateObject::create(const Device& device, const Shader& shader, con
 			0,
 			DXGI_FORMAT_R32G32B32A32_FLOAT,
 			0,
-			12,
+			D3D12_APPEND_ALIGNED_ELEMENT,
+			D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA,
+			0
+		},
+		{
+			"TEXCOORD",
+			0,
+			DXGI_FORMAT_R32G32_FLOAT,
+			0,
+			D3D12_APPEND_ALIGNED_ELEMENT,
 			D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA,
 			0
 		}

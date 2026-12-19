@@ -14,9 +14,10 @@
 #include "DirectX/RootSignature.h"
 #include "DirectX/Shader.h"
 #include "DirectX/SwapChain.h"
-#include "DrawPolygon/PolygonBase.h"
-#include "DrawPolygon/QuadPolygon.h"
-#include "DrawPolygon/TrianglePolygon.h"
+#include "Draw/Texture.h"
+#include "Draw/Polygon/PolygonBase.h"
+#include "Draw/Polygon/QuadPolygon.h"
+#include "Draw/Polygon/TrianglePolygon.h"
 #include "Object/Camera.h"
 #include "Object/Object.h"
 
@@ -60,6 +61,8 @@ private:
 
 	Camera _cameraInstance{};
 	ConstantBuffer _cameraConstantBufferInstance{};
+
+	Texture _texInstance{};
 
 public:
 	bool initialize(HINSTANCE instance) noexcept {
@@ -166,7 +169,7 @@ public:
 
 		// 定数バッファ用ディスクリプタヒープの生成
 		// 定数バッファ要は CBV_SRV_UAV タイプで２つ分確保
-		if (!_constantBufferDescriptorHeapInstance.create(_deviceInstance, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 3, true)) {
+		if (!_constantBufferDescriptorHeapInstance.create(_deviceInstance, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 4, true)) {
 			assert(false && "定数バッファ用ディスクリプタヒープの生成に失敗しました");
 
 			return false;
@@ -192,6 +195,12 @@ public:
 		// 四角形ポリゴン用はディスクリプタヒープの３番目に生成
 		if (!_quadConstantBufferInstance.create(_deviceInstance, _constantBufferDescriptorHeapInstance, sizeof(PolygonBase::ConstBufferData), 2)) {
 			assert(false && "四角形ポリゴン用コンスタントバッファの生成に失敗しました");
+
+			return false;
+		}
+
+		if (!_texInstance.create(_deviceInstance, _commandListInstance, _constantBufferDescriptorHeapInstance, 3)) {
+			assert(false && "テクスチャの作成に失敗しました。");
 
 			return false;
 		}
@@ -314,7 +323,7 @@ public:
 				_triangleConstantBufferInstance.constantBuffer()->Map(0, nullptr, reinterpret_cast<void**>(&pTriangleData));
 				memcpy_s(pTriangleData, sizeof(triangleData), &triangleData, sizeof(triangleData));
 				_triangleConstantBufferInstance.constantBuffer()->Unmap(0, nullptr);
-				_commandListInstance.get()->SetGraphicsRootDescriptorTable(1, _triangleConstantBufferInstance.getGpuDescriptorHandle());
+				_commandListInstance.get()->SetGraphicsRootDescriptorTable(2, _texInstance.getGpuHandle());
 
 				// 三角形ポリゴンの描画
 				_trianglePolyInstance.draw(_commandListInstance);
