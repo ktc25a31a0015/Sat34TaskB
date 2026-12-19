@@ -2,7 +2,7 @@
 
 #include <cassert>
 
-namespace {
+namespace BlendState {
 	// 不透明描画
 	constexpr D3D12_RENDER_TARGET_BLEND_DESC opaqueDesc = {
 		FALSE,                        // ブレンドの有効性（論理操作との同時有効は不可能）
@@ -111,11 +111,18 @@ bool PipelineStateObject::create(const Device& device, const Shader& shader, con
 		}
 	};
 
+	// デプスステートの設定
+	D3D12_DEPTH_STENCIL_DESC depthDesc{};
+	depthDesc.DepthEnable	 = true;
+	depthDesc.StencilEnable	 = false;
+	depthDesc.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ALL;
+	depthDesc.DepthFunc		 = D3D12_COMPARISON_FUNC_LESS;
+
 	// ラスタライザステート
 	// ポリゴンの塗りつぶし方法や裏面カリングの設定を行う
 	D3D12_RASTERIZER_DESC rasterizerDesc{};
 	rasterizerDesc.FillMode					= D3D12_FILL_MODE_SOLID;					 // ポリゴンを塗りつぶして描画（WIREFRAME にすると枠線のみ）
-	rasterizerDesc.CullMode					= D3D12_CULL_MODE_BACK;						 // 裏面を描画しない（カメラに向いていない面をスキップ）
+	rasterizerDesc.CullMode					= D3D12_CULL_MODE_NONE;						 // 裏面を描画しない（カメラに向いていない面をスキップ）
 	rasterizerDesc.FrontCounterClockwise	= false;									 // 時計回りの頂点順を表面とする（FALSE が DirectX の既定）
 	rasterizerDesc.DepthBias				= D3D12_DEFAULT_DEPTH_BIAS;					 // 深度値のオフセット（ポリゴン重なり対策）
 	rasterizerDesc.DepthBiasClamp			= D3D12_DEFAULT_DEPTH_BIAS_CLAMP;			 // 深度 の最大値
@@ -131,8 +138,9 @@ bool PipelineStateObject::create(const Device& device, const Shader& shader, con
 	D3D12_BLEND_DESC blendDesc{};
 	blendDesc.AlphaToCoverageEnable  = false; // アルファ値を MSAA（Multi-Sample Anti-Aliasing）のカバレッジに変換する機能（通常は FALSE）
 	blendDesc.IndependentBlendEnable = false; // 各レンダーターゲットに独立したブレンド設定を使うか（FALSE = 全て[0]番の設定を使う）
+	// 設定可能な全てのレンダーターゲットに同じ設定を適用する
 	for (UINT i = 0; i < D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT; ++i) {
-		blendDesc.RenderTarget[i] = opaqueDesc;
+		blendDesc.RenderTarget[i] = BlendState::alphaDesc;
 	}
 
 	// パイプラインステート
@@ -146,14 +154,12 @@ bool PipelineStateObject::create(const Device& device, const Shader& shader, con
 	psoDesc.PS = { shader.pixelShader().Get()->GetBufferPointer(), shader.pixelShader().Get()->GetBufferSize()};
 
 	// 設定したステート
-	psoDesc.RasterizerState = rasterizerDesc;
-	psoDesc.BlendState		= blendDesc;
-
-	// 深度・ステンシル設定（今回は無効）
-	psoDesc.DepthStencilState.DepthEnable	= false;
-	psoDesc.DepthStencilState.StencilEnable = false;
+	psoDesc.RasterizerState		= rasterizerDesc;
+	psoDesc.BlendState			= blendDesc;
+	psoDesc.DepthStencilState	= depthDesc;
 
 	// その他設定
+	psoDesc.DSVFormat				= DXGI_FORMAT_D32_FLOAT;
 	psoDesc.SampleMask				= UINT_MAX;
 	psoDesc.PrimitiveTopologyType	= D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
 	psoDesc.NumRenderTargets		= 1;
@@ -164,6 +170,8 @@ bool PipelineStateObject::create(const Device& device, const Shader& shader, con
 	auto res = device.get()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&_pipelineState));
 	if (FAILED(res)) {
 		assert(false && "パイプラインステートの作成に失敗");
+
+		return false;
 	}
 
 	return true;

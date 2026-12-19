@@ -18,5 +18,5 @@ private:
 
 public:
 	bool create(const Device& device);
-	ComPtr<ID3D12RootSignature> get() const noexcept { return _rootSignature; };
+	ComPtr<ID3D12RootSignature> get() const noexcept;
 };

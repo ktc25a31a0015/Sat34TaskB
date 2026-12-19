@@ -55,6 +55,8 @@ ComPtr<IDXGISwapChain3> SwapChain::get() const noexcept {
 const DXGI_SWAP_CHAIN_DESC1& SwapChain::getDesc() const noexcept {
 	if (!_swapChain) {
 		assert(false && "スワップチェインが未作成です。");
+
+		return {};
 	}
 
 	return _swapChainDesc;

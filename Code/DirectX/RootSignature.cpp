@@ -72,3 +72,13 @@ bool RootSignature::create(const Device& device) {
 
     return success;
 }
+
+ComPtr<ID3D12RootSignature> RootSignature::get() const noexcept {
+    if (!_rootSignature) {
+        assert(false && "ルートシグネチャが未生成です");
+
+        return nullptr;
+    }
+
+    return _rootSignature;
+}

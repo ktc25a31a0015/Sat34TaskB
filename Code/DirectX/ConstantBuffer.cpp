@@ -68,9 +68,21 @@ bool ConstantBuffer::create(const Device& device, const DescriptorHeap& heap, UI
 }
 
 ComPtr<ID3D12Resource> ConstantBuffer::constantBuffer() const noexcept {
+	if (!_constantBuffer) {
+		assert(false && "コンスタントバッファが未作成です。");
+
+		return nullptr;
+	}
+
 	return _constantBuffer;
 }
 
 D3D12_GPU_DESCRIPTOR_HANDLE ConstantBuffer::getGpuDescriptorHandle() const noexcept {
+	if (!_constantBuffer) {
+		assert(false && "コンスタントバッファが未作成です。");
+
+		return {};
+	}
+
 	return _gpuHandle;
 }

@@ -35,6 +35,8 @@ ComPtr<ID3D12DescriptorHeap> DescriptorHeap::get() const noexcept {
 D3D12_DESCRIPTOR_HEAP_TYPE DescriptorHeap::getType() const noexcept {
 	if (!_heap) {
 		assert(false && "ディスクリプタヒープが未生成です。");
+
+		return {};
 	}
 
 	return _type;
