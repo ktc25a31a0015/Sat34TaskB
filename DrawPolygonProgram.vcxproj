@@ -23,6 +23,7 @@
     <ClCompile Include="Code\DirectX\CommandList.cpp" />
     <ClCompile Include="Code\DirectX\CommandQueue.cpp" />
     <ClCompile Include="Code\DirectX\ConstantBuffer.cpp" />
+    <ClCompile Include="Code\DirectX\DepthBuffer.cpp" />
     <ClCompile Include="Code\DirectX\DescriptorHeap.cpp" />
     <ClCompile Include="Code\DirectX\Device.cpp" />
     <ClCompile Include="Code\DirectX\DXGI.cpp" />
@@ -32,6 +33,7 @@
     <ClCompile Include="Code\DirectX\RootSignature.cpp" />
     <ClCompile Include="Code\DirectX\Shader.cpp" />
     <ClCompile Include="Code\DirectX\SwapChain.cpp" />
+    <ClCompile Include="Code\Draw\Quad.cpp" />
     <ClCompile Include="Code\Draw\Triangle.cpp" />
     <ClCompile Include="Code\main.cpp" />
     <ClCompile Include="Code\Object\Camera.cpp" />
@@ -43,6 +45,7 @@
     <ClInclude Include="Code\DirectX\CommandList.h" />
     <ClInclude Include="Code\DirectX\CommandQueue.h" />
     <ClInclude Include="Code\DirectX\ConstantBuffer.h" />
+    <ClInclude Include="Code\DirectX\DepthBuffer.h" />
     <ClInclude Include="Code\DirectX\DescriptorHeap.h" />
     <ClInclude Include="Code\DirectX\Device.h" />
     <ClInclude Include="Code\DirectX\DXGI.h" />
@@ -52,6 +55,7 @@
     <ClInclude Include="Code\DirectX\RootSignature.h" />
     <ClInclude Include="Code\DirectX\Shader.h" />
     <ClInclude Include="Code\DirectX\SwapChain.h" />
+    <ClInclude Include="Code\Draw\Quad.h" />
     <ClInclude Include="Code\Draw\Triangle.h" />
     <ClInclude Include="Code\Object\Camera.h" />
     <ClInclude Include="Code\Object\Object.h" />
