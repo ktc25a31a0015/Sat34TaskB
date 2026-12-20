@@ -7,7 +7,6 @@
 using Microsoft::WRL::ComPtr;
 
 class SwapChain;
-class DescriptorHeap;
 
 class RenderTarget final {
 public:
@@ -24,7 +23,7 @@ public:
 	 * @param heap ディスクリプタヒープのインスタンス
 	 * @return 生成の可否
 	 */
-	bool createBackBuffer(const SwapChain& swapChain, const DescriptorHeap& heap) noexcept;
+	bool createBackBuffer(const SwapChain& swapChain) noexcept;
 
 	/**
 	 * @brief ビュー（ディスクリプタハンドル）を取得する
@@ -32,7 +31,7 @@ public:
 	 * @param index インデックス
 	 * @return ディスクリプタハンドル
 	 */
-	D3D12_CPU_DESCRIPTOR_HANDLE getDescriptorHandle(const DescriptorHeap& heap, UINT index) const noexcept;
+	D3D12_CPU_DESCRIPTOR_HANDLE getDescriptorHandle(UINT index) const noexcept;
 
 	ComPtr<ID3D12Resource> get(uint32_t index) const noexcept;
 };

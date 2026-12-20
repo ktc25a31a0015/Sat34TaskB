@@ -6,7 +6,7 @@
 
 #include <cassert>
 
-bool DepthBuffer::create(const DescriptorHeap& heap, const Window& window) noexcept {
+bool DepthBuffer::create(const Window& window) noexcept {
 	// ウィンドウサイズを取得
 	const auto [w, h] = window.size();
 
@@ -32,7 +32,9 @@ bool DepthBuffer::create(const DescriptorHeap& heap, const Window& window) noexc
 	clearValue.DepthStencil.Depth = 1.f;
 	clearValue.DepthStencil.Stencil = 0;
 
-	const auto res = Device::instance().get()->CreateCommittedResource(
+	ID3D12Device* const device = Device::instance().get().Get();
+
+	const auto res = device->CreateCommittedResource(
 		&heapProps,
 		D3D12_HEAP_FLAG_NONE,
 		&depthDesc,
@@ -46,14 +48,6 @@ bool DepthBuffer::create(const DescriptorHeap& heap, const Window& window) noexc
 		return false;
 	}
 
-	// ビューの作成
-	auto heapType = heap.getType();
-	if (heapType != D3D12_DESCRIPTOR_HEAP_TYPE_DSV) {
-		assert(false && "ディスクリプタヒープのタイプが DSV ではありません");
-
-		return false;
-	}
-
 	// デプスビューの設定
 	D3D12_DEPTH_STENCIL_VIEW_DESC dsvDesc{};
 	dsvDesc.Format = depthDesc.Format;
@@ -61,10 +55,10 @@ bool DepthBuffer::create(const DescriptorHeap& heap, const Window& window) noexc
 	dsvDesc.Flags = D3D12_DSV_FLAG_NONE;
 
 	// ディスクリプタヒープの開始ハンドルを取得
-	_handle = heap.get()->GetCPUDescriptorHandleForHeapStart();
+	_handle = DescriptorHeap::instance().dsvHeap()->GetCPUDescriptorHandleForHeapStart();
 
 	// デプスビューの作成
-	Device::instance().get()->CreateDepthStencilView(_depthBuffer.Get(), &dsvDesc, _handle);
+	device->CreateDepthStencilView(_depthBuffer.Get(), &dsvDesc, _handle);
 
 	return true;
 }

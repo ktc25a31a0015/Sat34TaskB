@@ -7,17 +7,22 @@
 
 #include <cassert>
 
-bool Texture::create(const CommandList& commandList, const DescriptorHeap& heap, UINT slotIndex) noexcept {
+bool Texture::create(const CommandList& commandList, UINT slotIndex) noexcept {
 	/* テクスチャデータの読み込み */
 	DirectX::ScratchImage image;
 
 	// WIC 経由で PNG / JPG などを読み込む
-	DirectX::LoadFromWICFile(
+	HRESULT res = DirectX::LoadFromWICFile(
 		L"texture.png",
 		DirectX::WIC_FLAGS_NONE,
 		nullptr,
 		image
 	);
+	if (FAILED(res)) {
+		assert(false && "テクスチャの読み込みに失敗しました");
+
+		return false;
+	}
 
 	// ピクセルデータへのポインタを取得
 	const DirectX::Image* pImage = image.GetImages();
@@ -37,7 +42,10 @@ bool Texture::create(const CommandList& commandList, const DescriptorHeap& heap,
 	texDesc.Layout			 = D3D12_TEXTURE_LAYOUT_UNKNOWN;
 	texDesc.Flags			 = D3D12_RESOURCE_FLAG_NONE;
 
-	auto res = Device::instance().get()->CreateCommittedResource(
+	// デバイスを取得
+	ID3D12Device* const device = Device::instance().get().Get();
+
+	res = device->CreateCommittedResource(
 		&defaultHeap,
 		D3D12_HEAP_FLAG_NONE,
 		&texDesc,
@@ -57,7 +65,7 @@ bool Texture::create(const CommandList& commandList, const DescriptorHeap& heap,
 	UINT numRows = 0;
 	UINT64 rowSizeBytes = 0;
 
-	Device::instance().get()->GetCopyableFootprints(
+	device->GetCopyableFootprints(
 		&texDesc, 0, 1, 0,
 		&footprint,
 		&numRows,
@@ -80,7 +88,7 @@ bool Texture::create(const CommandList& commandList, const DescriptorHeap& heap,
 	uploadDesc.Layout			= D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 	uploadDesc.Flags			= D3D12_RESOURCE_FLAG_NONE;
 
-	res = Device::instance().get()->CreateCommittedResource(
+	res = device->CreateCommittedResource(
 		&uploadHeap,
 		D3D12_HEAP_FLAG_NONE,
 		&uploadDesc,
@@ -132,21 +140,24 @@ bool Texture::create(const CommandList& commandList, const DescriptorHeap& heap,
 
 	commandList.get()->ResourceBarrier(1, &barrier);
 
-	// 5. 共通ヒープの指定スロット（slotIndex = 3）に SRV を作成
+	// 共通ヒープの指定スロット（slotIndex = 3）に SRV を作成
 	D3D12_SHADER_RESOURCE_VIEW_DESC viewDesc{};
 	viewDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
 	viewDesc.Format = texDesc.Format;
 	viewDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
 	viewDesc.Texture2D.MipLevels = 1;
 
-	UINT increment = Device::instance().get()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
-	auto cpuHandle = heap.get()->GetCPUDescriptorHandleForHeapStart();
+	// ディスクリプタヒープを取得
+	ID3D12DescriptorHeap* const heap = DescriptorHeap::instance().shaderHeap().Get();
+
+	UINT increment = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+	auto cpuHandle = heap->GetCPUDescriptorHandleForHeapStart();
 	cpuHandle.ptr += increment * slotIndex;
 
-	Device::instance().get()->CreateShaderResourceView(_texResource.Get(), &viewDesc, cpuHandle);
+	device->CreateShaderResourceView(_texResource.Get(), &viewDesc, cpuHandle);
 
 	// GPUハンドルをメンバ変数 _gpuHandle に保存しておく
-	_gpuHandle = heap.get()->GetGPUDescriptorHandleForHeapStart();
+	_gpuHandle = heap->GetGPUDescriptorHandleForHeapStart();
 	_gpuHandle.ptr += increment * slotIndex;
 
 	return true;

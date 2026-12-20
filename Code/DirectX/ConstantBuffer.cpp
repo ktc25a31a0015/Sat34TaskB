@@ -5,7 +5,7 @@
 
 #include <cassert>
 
-bool ConstantBuffer::create(const DescriptorHeap& heap, UINT bufferSize, UINT descriptorIndex) noexcept {
+bool ConstantBuffer::create(UINT bufferSize, UINT descriptorIndex) noexcept {
 	// アライメント済みのサイズの計算
 	const auto size = (bufferSize + 255) & ~255;
 
@@ -23,7 +23,10 @@ bool ConstantBuffer::create(const DescriptorHeap& heap, UINT bufferSize, UINT de
 	resourceDesc.SampleDesc.Count	= 1;
 	resourceDesc.Layout				= D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 
-	const auto res = Device::instance().get()->CreateCommittedResource(
+	// デバイスを取得
+	ID3D12Device* const device = Device::instance().get().Get();
+
+	const auto res = device->CreateCommittedResource(
 		&heapProps,
 		D3D12_HEAP_FLAG_NONE,
 		&resourceDesc,
@@ -37,24 +40,19 @@ bool ConstantBuffer::create(const DescriptorHeap& heap, UINT bufferSize, UINT de
 		return false;
 	}
 
-	// ビューの作成
-	auto heapType = heap.getType();
-	if (heapType != D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV) {
-		assert(false && "ディスクリプタヒープのタイプが CBV_SRV_UAV ではありません");
-
-		return false;
-	}
-
 	// コンスタントバッファビューの設定
 	D3D12_CONSTANT_BUFFER_VIEW_DESC cbvDesc{};
 	cbvDesc.BufferLocation	= _constantBuffer->GetGPUVirtualAddress();
 	cbvDesc.SizeInBytes		= size;
 
+	// ディスクリプタヒープを取得
+	ID3D12DescriptorHeap* const heap = DescriptorHeap::instance().shaderHeap().Get();
+
 	// ディスクリプタのサイズを取得
-	UINT cbvDescriptorSize = Device::instance().get()->GetDescriptorHandleIncrementSize(heap.getType());
+	UINT cbvDescriptorSize = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
 
 	// ディスクリプタヒープの開始ハンドルを取得
-	D3D12_CPU_DESCRIPTOR_HANDLE cpuHandle = heap.get()->GetCPUDescriptorHandleForHeapStart();
+	D3D12_CPU_DESCRIPTOR_HANDLE cpuHandle = heap->GetCPUDescriptorHandleForHeapStart();
 	// 指定されたインデックス分ハンドルを進める
 	cpuHandle.ptr += descriptorIndex * cbvDescriptorSize;
 
@@ -62,7 +60,7 @@ bool ConstantBuffer::create(const DescriptorHeap& heap, UINT bufferSize, UINT de
 	Device::instance().get()->CreateConstantBufferView(&cbvDesc, cpuHandle);
 
 	// GPU用ディスクリプタハンドルを保存
-	_gpuHandle = heap.get()->GetGPUDescriptorHandleForHeapStart();
+	_gpuHandle = heap->GetGPUDescriptorHandleForHeapStart();
 
 	// 指定されたインデックス分ハンドルを進める
 	_gpuHandle.ptr += descriptorIndex * cbvDescriptorSize;

@@ -38,7 +38,6 @@ private:
 	DXGI			 _dxgiInstance{};
 	CommandQueue	 _commandQueueInstance{};
 	SwapChain		 _swapChainInstance{};
-	DescriptorHeap	 _descriptorHeapInstance{};
 	RenderTarget	 _renderTargetInstance{};
 	CommandAllocator _commandAllocatorInstance[2]{};
 	CommandList		 _commandListInstance{};
@@ -50,9 +49,7 @@ private:
 	RootSignature		_rootSignatureInstance{};
 	Shader				_shaderInstance{};
 	PipelineStateObject _pipelineStateObjctInstance{};
-	DescriptorHeap		_constantBufferDescriptorHeapInstance{};
 
-	DescriptorHeap _depthBufferDescriptorHeapInstance{};
 	DepthBuffer _depthBufferInstance{};
 
 	TrianglePolygon _trianglePolyInstance{};
@@ -100,13 +97,14 @@ public:
 			return false;
 		}
 
-		if (!_descriptorHeapInstance.create(D3D12_DESCRIPTOR_HEAP_TYPE_RTV, _swapChainInstance.getDesc().BufferCount)) {
+		// 使用する全てのディスクリプタヒープの集約
+		if (!DescriptorHeap::instance().create(_swapChainInstance.getDesc().BufferCount, 1, 4)) {
 			assert(false && "ディスクリプタヒープの作成に失敗しました。");
 
 			return false;
 		}
 
-		if (!_renderTargetInstance.createBackBuffer(_swapChainInstance, _descriptorHeapInstance)) {
+		if (!_renderTargetInstance.createBackBuffer(_swapChainInstance)) {
 			assert(false && "レンダーターゲットの作成に失敗しました。");
 
 			return false;
@@ -171,31 +169,16 @@ public:
 		// カメラの生成
 		_cameraInstance.initialize(_windowInsntance);
 
-		// デプスバッファ
-		// デプスバッファ用のディスクリプタヒープの作成
-		if (!_depthBufferDescriptorHeapInstance.create(D3D12_DESCRIPTOR_HEAP_TYPE_DSV, 1)) {
-			assert(false && "デプスバッファ用のディスクリプタヒープのの作成に失敗しました。");
-
-			return false;
-		}
 		// デプスバッファの作成
-		if (!_depthBufferInstance.create(_depthBufferDescriptorHeapInstance, _windowInsntance)) {
+		if (!_depthBufferInstance.create(_windowInsntance)) {
 			assert(false && "デプスバッファの作成に失敗しました。");
-
-			return false;
-		}
-
-		// 定数バッファ用ディスクリプタヒープの生成
-		// 定数バッファ要は CBV_SRV_UAV タイプで２つ分確保
-		if (!_constantBufferDescriptorHeapInstance.create(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 4, true)) {
-			assert(false && "定数バッファ用ディスクリプタヒープの生成に失敗しました");
 
 			return false;
 		}
 
 		// カメラ用コンスタントバッファの生成
 		// カメラ用はディスクリプタヒープの先頭に生成
-		if (!_cameraConstantBufferInstance.create(_constantBufferDescriptorHeapInstance, sizeof(Camera::ConstBufferData), 0)) {
+		if (!_cameraConstantBufferInstance.create(sizeof(Camera::ConstBufferData), 0)) {
 			assert(false && "カメラ用コンスタントバッファの生成に失敗しました");
 
 			return false;
@@ -203,7 +186,7 @@ public:
 
 		// 三角形ポリゴン用コンスタントバッファの生成
 		// 三角形ポリゴン用はディスクリプタヒープの２番目に生成
-		if (!_triangleConstantBufferInstance.create(_constantBufferDescriptorHeapInstance, sizeof(PolygonBase::ConstBufferData), 1)) {
+		if (!_triangleConstantBufferInstance.create(sizeof(PolygonBase::ConstBufferData), 1)) {
 			assert(false && "三角形ポリゴン用コンスタントバッファの生成に失敗しました");
 
 			return false;
@@ -211,7 +194,7 @@ public:
 
 		// 四角形ポリゴン用コンスタントバッファの生成
 		// 四角形ポリゴン用はディスクリプタヒープの３番目に生成
-		if (!_quadConstantBufferInstance.create(_constantBufferDescriptorHeapInstance, sizeof(PolygonBase::ConstBufferData), 2)) {
+		if (!_quadConstantBufferInstance.create(sizeof(PolygonBase::ConstBufferData), 2)) {
 			assert(false && "四角形ポリゴン用コンスタントバッファの生成に失敗しました");
 
 			return false;
@@ -221,7 +204,9 @@ public:
 		_commandAllocatorInstance[0].reset();
 		_commandListInstance.reset(_commandAllocatorInstance[0]);
 
-		if (!_texInstance.create(_commandListInstance, _constantBufferDescriptorHeapInstance, 3)) {
+		// テクスチャ用アップロードバッファの生成
+		// テクスチャ用はディスクリプタヒープの４番目に作成
+		if (!_texInstance.create(_commandListInstance, 3)) {
 			assert(false && "テクスチャの作成に失敗しました。");
 
 			return false;
@@ -278,7 +263,7 @@ public:
 			_commandListInstance.get()->ResourceBarrier(1, &pToRT);
 
 			// レンダーターゲットの設定
-			D3D12_CPU_DESCRIPTOR_HANDLE handles[] = { _renderTargetInstance.getDescriptorHandle(_descriptorHeapInstance, backBufferIndex) };
+			D3D12_CPU_DESCRIPTOR_HANDLE handles[] = { _renderTargetInstance.getDescriptorHandle(backBufferIndex) };
 			// デプスバッファのハンドルも設定
 			D3D12_CPU_DESCRIPTOR_HANDLE depthHandle = _depthBufferInstance.getCpuDescriptorHandle();
 			_commandListInstance.get()->OMSetRenderTargets(1, handles, false, &depthHandle);
@@ -312,7 +297,7 @@ public:
 			_commandListInstance.get()->RSSetScissorRects(1, &scissorRect);
 
 			// コンスタントバッファ用ディスクリプタヒープの設定
-			ID3D12DescriptorHeap* p[] = { _constantBufferDescriptorHeapInstance.get().Get() };
+			ID3D12DescriptorHeap* p[] = { DescriptorHeap::instance().shaderHeap().Get() };
 			_commandListInstance.get()->SetDescriptorHeaps(1, p);
 
 			// カメラのコンスタントバッファへデータ転送

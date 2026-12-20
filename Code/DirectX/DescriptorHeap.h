@@ -1,29 +1,35 @@
 #pragma once
 
+#include "../Singleton.h"
+
 #include <d3d12.h>
 
 #include <wrl/client.h>
 using Microsoft::WRL::ComPtr;
 
-class DescriptorHeap final {
-public:
+class DescriptorHeap final : public Singleton<DescriptorHeap> {
+	friend class Singleton<DescriptorHeap>;
+
+private:
 	DescriptorHeap() = default;
 	~DescriptorHeap() = default;
 
 private:
-	ComPtr<ID3D12DescriptorHeap> _heap {};
-	D3D12_DESCRIPTOR_HEAP_TYPE _type{};
+	ComPtr<ID3D12DescriptorHeap> _rtvHeap {};
+	ComPtr<ID3D12DescriptorHeap> _dsvHeap{};
+	ComPtr<ID3D12DescriptorHeap> _shaderHeap{};
 
 public:
 	/**
-	 * @brief ディスクリプタヒープを作成する
-	 * @param type ディスクリプタヒープのタイプ
-	 * @param numDescriptors ディスクリプタの数
-	 * @param shaderVisible シェーダーからのアクセス可能性
-	 * @return 生成の可否
+	 * @brief 使用する全てのディスクリプタヒープを作成する
+	 * @param rtvNum : レンダーターゲット用のディスクリプタの数
+	 * @param dsvNum : 深度・ステンシルバッファ用のディスクリプタの数
+	 * @param shaderNum : シェーダーから使うリソース用のディスクリプタの数
+	 * @return 作成の成否
 	 */
-	bool create(D3D12_DESCRIPTOR_HEAP_TYPE type, UINT numDescriptors, bool shaderVisible = false) noexcept;
+	bool create(UINT rtvNum, UINT dsvNum, UINT shaderNum) noexcept;
 
-	ComPtr<ID3D12DescriptorHeap> get() const noexcept;
-	D3D12_DESCRIPTOR_HEAP_TYPE getType() const noexcept;
+	ComPtr<ID3D12DescriptorHeap> rtvHeap() const noexcept;
+	ComPtr<ID3D12DescriptorHeap> dsvHeap() const noexcept;
+	ComPtr<ID3D12DescriptorHeap> shaderHeap() const noexcept;
 };

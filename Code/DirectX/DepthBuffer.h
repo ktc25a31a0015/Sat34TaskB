@@ -5,7 +5,6 @@
 #include <wrl/client.h>
 using Microsoft::WRL::ComPtr;
 
-class DescriptorHeap;
 class Window;
 
 class DepthBuffer final {
@@ -18,7 +17,7 @@ private:
 	D3D12_CPU_DESCRIPTOR_HANDLE _handle{};		// ディスクリプタハンドル
 
 public:
-	bool create(const DescriptorHeap& heap, const Window& window) noexcept;
+	bool create(const Window& window) noexcept;
 
 	ComPtr<ID3D12Resource> depthBuffer() const noexcept;
 
