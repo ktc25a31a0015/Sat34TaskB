@@ -4,7 +4,6 @@
 #include <dxgi1_4.h>
 
 #include <wrl/client.h>
-
 using Microsoft::WRL::ComPtr;
 
 class DXGI final {

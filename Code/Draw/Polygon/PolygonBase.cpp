@@ -1,8 +1,11 @@
 #include "PolygonBase.h"
 
+#include "../../DirectX/Device.h"
+#include "../../DirectX/CommandList.h"
+
 #include <cassert>
 
-bool PolygonBase::createVertexBuffer(const Device& device) noexcept {
+bool PolygonBase::createVertexBuffer() noexcept {
 	// 頂点データのサイズ
 	const auto bufferSize = static_cast<UINT>(_vertices.size() * sizeof(Vertex));
 
@@ -29,7 +32,7 @@ bool PolygonBase::createVertexBuffer(const Device& device) noexcept {
 	resourceDesc.Flags				= D3D12_RESOURCE_FLAG_NONE;
 
 	// 上の２つの条件でリソースを作成
-	auto res = device.get()->CreateCommittedResource(
+	auto res = Device::instance().get()->CreateCommittedResource(
 		&heapProps,							// どこのメモリを使うか
 		D3D12_HEAP_FLAG_NONE,				// ヒープフラグ
 		&resourceDesc,						// どんなリソースを作るか
@@ -71,7 +74,7 @@ bool PolygonBase::createVertexBuffer(const Device& device) noexcept {
 	return true;
 }
 
-bool PolygonBase::createIndexBuffer(const Device& device) noexcept {
+bool PolygonBase::createIndexBuffer() noexcept {
 	// インデックスデータのサイズ
 	const auto bufferSize = static_cast<UINT>(_indices.size() * sizeof(uint16_t));
 
@@ -98,7 +101,7 @@ bool PolygonBase::createIndexBuffer(const Device& device) noexcept {
 	resourceDesc.Flags				= D3D12_RESOURCE_FLAG_NONE;
 
 	// インデックスバッファの生成
-	auto res = device.get()->CreateCommittedResource(
+	auto res = Device::instance().get()->CreateCommittedResource(
 		&heapProps,
 		D3D12_HEAP_FLAG_NONE,
 		&resourceDesc,
@@ -133,12 +136,12 @@ bool PolygonBase::createIndexBuffer(const Device& device) noexcept {
 	return true;
 }
 
-bool PolygonBase::create(const Device& device) noexcept {
+bool PolygonBase::create() noexcept {
 	// 頂点バッファの生成
-	if (!createVertexBuffer(device)) return false;
+	if (!createVertexBuffer()) return false;
 
 	// インデックスバッファの生成
-	if (!createIndexBuffer(device)) return false;
+	if (!createIndexBuffer()) return false;
 
 	return true;
 }

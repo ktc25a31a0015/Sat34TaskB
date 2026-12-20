@@ -1,5 +1,9 @@
 #include "SwapChain.h"
 
+#include "../Window/Window.h"
+#include "CommandQueue.h"
+#include "DXGI.h"
+
 #include <cassert>
 
 bool SwapChain::create(const DXGI& dxgi, const Window& window, const CommandQueue& commandQueue) noexcept {

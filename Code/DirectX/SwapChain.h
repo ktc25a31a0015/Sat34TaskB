@@ -1,12 +1,13 @@
 #pragma once
 
-#include "../Window/Window.h"
-#include "CommandQueue.h"
-#include "DXGI.h"
+#include <dxgi1_4.h>
 
 #include <wrl/client.h>
-
 using Microsoft::WRL::ComPtr;
+
+class DXGI;
+class Window;
+class CommandQueue;
 
 class SwapChain final {
 public:

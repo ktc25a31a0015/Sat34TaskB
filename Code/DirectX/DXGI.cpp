@@ -2,8 +2,6 @@
 
 #include <cassert>
 
-#pragma comment(lib, "dxgi.lib")
-
 bool DXGI::setDisplayAdapter() noexcept {
 #if _DEBUG
 	// デバッグレイヤーで DirectX のエラー内容をより詳細に

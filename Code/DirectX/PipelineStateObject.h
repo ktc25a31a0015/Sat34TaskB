@@ -1,14 +1,12 @@
 #pragma once
 
-#include "d3d12.h"
-
-#include "Device.h"
-#include "Shader.h"
-#include "RootSignature.h"
+#include <d3d12.h>
 
 #include <wrl/client.h>
-
 using Microsoft::WRL::ComPtr;
+
+class Shader;
+class RootSignature;
 
 class PipelineStateObject
 {
@@ -20,6 +18,6 @@ private:
 	ComPtr<ID3D12PipelineState> _pipelineState;
 
 public:
-	bool create(const Device& device, const Shader& shader, const RootSignature& rootSignature) noexcept;
+	bool create(const Shader& shader, const RootSignature& rootSignature) noexcept;
 	ComPtr<ID3D12PipelineState> get() const noexcept;
 };

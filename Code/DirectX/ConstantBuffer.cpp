@@ -1,8 +1,11 @@
 #include "ConstantBuffer.h"
 
+#include "DescriptorHeap.h"
+#include "Device.h"
+
 #include <cassert>
 
-bool ConstantBuffer::create(const Device& device, const DescriptorHeap& heap, UINT bufferSize, UINT descriptorIndex) noexcept {
+bool ConstantBuffer::create(const DescriptorHeap& heap, UINT bufferSize, UINT descriptorIndex) noexcept {
 	// アライメント済みのサイズの計算
 	const auto size = (bufferSize + 255) & ~255;
 
@@ -20,7 +23,7 @@ bool ConstantBuffer::create(const Device& device, const DescriptorHeap& heap, UI
 	resourceDesc.SampleDesc.Count	= 1;
 	resourceDesc.Layout				= D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 
-	const auto res = device.get()->CreateCommittedResource(
+	const auto res = Device::instance().get()->CreateCommittedResource(
 		&heapProps,
 		D3D12_HEAP_FLAG_NONE,
 		&resourceDesc,
@@ -48,7 +51,7 @@ bool ConstantBuffer::create(const Device& device, const DescriptorHeap& heap, UI
 	cbvDesc.SizeInBytes		= size;
 
 	// ディスクリプタのサイズを取得
-	UINT cbvDescriptorSize = device.get()->GetDescriptorHandleIncrementSize(heap.getType());
+	UINT cbvDescriptorSize = Device::instance().get()->GetDescriptorHandleIncrementSize(heap.getType());
 
 	// ディスクリプタヒープの開始ハンドルを取得
 	D3D12_CPU_DESCRIPTOR_HANDLE cpuHandle = heap.get()->GetCPUDescriptorHandleForHeapStart();
@@ -56,7 +59,7 @@ bool ConstantBuffer::create(const Device& device, const DescriptorHeap& heap, UI
 	cpuHandle.ptr += descriptorIndex * cbvDescriptorSize;
 
 	// コンスタントバッファビューとハンドルを関連付ける
-	device.get()->CreateConstantBufferView(&cbvDesc, cpuHandle);
+	Device::instance().get()->CreateConstantBufferView(&cbvDesc, cpuHandle);
 
 	// GPU用ディスクリプタハンドルを保存
 	_gpuHandle = heap.get()->GetGPUDescriptorHandleForHeapStart();

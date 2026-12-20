@@ -1,10 +1,13 @@
 #include "Texture.h"
 
+#include "../DirectX/CommandList.h"
+#include "../DirectX/DescriptorHeap.h"
+#include "../DirectX/Device.h"
 #include "DirectXTex.h"
 
 #include <cassert>
 
-bool Texture::create(const Device& device, const CommandList& commandList, const DescriptorHeap& heap, UINT slotIndex) noexcept {
+bool Texture::create(const CommandList& commandList, const DescriptorHeap& heap, UINT slotIndex) noexcept {
 	/* テクスチャデータの読み込み */
 	DirectX::ScratchImage image;
 
@@ -34,7 +37,7 @@ bool Texture::create(const Device& device, const CommandList& commandList, const
 	texDesc.Layout			 = D3D12_TEXTURE_LAYOUT_UNKNOWN;
 	texDesc.Flags			 = D3D12_RESOURCE_FLAG_NONE;
 
-	auto res = device.get()->CreateCommittedResource(
+	auto res = Device::instance().get()->CreateCommittedResource(
 		&defaultHeap,
 		D3D12_HEAP_FLAG_NONE,
 		&texDesc,
@@ -54,7 +57,7 @@ bool Texture::create(const Device& device, const CommandList& commandList, const
 	UINT numRows = 0;
 	UINT64 rowSizeBytes = 0;
 
-	device.get()->GetCopyableFootprints(
+	Device::instance().get()->GetCopyableFootprints(
 		&texDesc, 0, 1, 0,
 		&footprint,
 		&numRows,
@@ -77,7 +80,7 @@ bool Texture::create(const Device& device, const CommandList& commandList, const
 	uploadDesc.Layout			= D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 	uploadDesc.Flags			= D3D12_RESOURCE_FLAG_NONE;
 
-	res = device.get()->CreateCommittedResource(
+	res = Device::instance().get()->CreateCommittedResource(
 		&uploadHeap,
 		D3D12_HEAP_FLAG_NONE,
 		&uploadDesc,
@@ -136,11 +139,11 @@ bool Texture::create(const Device& device, const CommandList& commandList, const
 	viewDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
 	viewDesc.Texture2D.MipLevels = 1;
 
-	UINT increment = device.get()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+	UINT increment = Device::instance().get()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
 	auto cpuHandle = heap.get()->GetCPUDescriptorHandleForHeapStart();
 	cpuHandle.ptr += increment * slotIndex;
 
-	device.get()->CreateShaderResourceView(_texResource.Get(), &viewDesc, cpuHandle);
+	Device::instance().get()->CreateShaderResourceView(_texResource.Get(), &viewDesc, cpuHandle);
 
 	// GPUハンドルをメンバ変数 _gpuHandle に保存しておく
 	_gpuHandle = heap.get()->GetGPUDescriptorHandleForHeapStart();

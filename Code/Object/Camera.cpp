@@ -1,6 +1,7 @@
 #include "Camera.h"
 
 #include "../Window/Input.h"
+#include "../Window/Window.h"
 
 #include <cmath>
 
@@ -9,16 +10,17 @@ namespace {
 	constexpr float _destTargetToView	= -5.f;	 // 注視点からカメラまでの距離
 }
 
-void Camera::initialize() noexcept {
+void Camera::initialize(const Window& window) noexcept {
 	_position = DirectX::XMFLOAT3(0.f, 0.f, _destTargetToView);
 	_target = DirectX::XMFLOAT3(0.f, 0.f, 0.f);
 	_up = DirectX::XMFLOAT3(0.f, 1.f, 0.f);
 
+	const auto [w, h] = window.size();
+
 	_projection = DirectX::XMMatrixPerspectiveFovLH(
-		DirectX::XM_PIDIV4,	// 視野角４５度
-		1280.f / 720.f,		// アスペクト比
-		0.1f,				// ニアクリップ
-		100.f				// ファークリップ
+		DirectX::XM_PIDIV4,								// 視野角４５度
+		static_cast<float>(w) / static_cast<float>(h),	// アスペクト比
+		0.1f, 100.f										// ニアクリップ、ファークリップ
 	);
 }
 

@@ -1,9 +1,8 @@
 #pragma once
 
-#include "Device.h"
+#include <d3d12.h>
 
 #include <wrl/client.h>
-
 using Microsoft::WRL::ComPtr;
 
 class Fence final {
@@ -16,7 +15,7 @@ private:
 	HANDLE _waitGpuEvent{};
 
 public:
-	bool create(const Device& device) noexcept;
+	bool create() noexcept;
 
 	void wait(UINT64 fenceValue) const noexcept;
 

@@ -1,9 +1,8 @@
 #pragma once
 
-#include "Device.h"
+#include <d3d12.h>
 
 #include <wrl/client.h>
-
 using Microsoft::WRL::ComPtr;
 
 class CommandQueue final {
@@ -17,10 +16,9 @@ private:
 public:
 	/**
 	 * @brief コマンドキューの作成
-	 * @param device デバイスクラスのインスタンス
 	 * @return 生成の可否
 	 */
-	bool create(const Device& device) noexcept;
+	bool create() noexcept;
 
 	ComPtr<ID3D12CommandQueue> get() const noexcept;
 };

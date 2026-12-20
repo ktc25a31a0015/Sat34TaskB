@@ -57,12 +57,12 @@ bool Window::messageLoop() const noexcept {
 		// メッセージ処理
 		TranslateMessage(&msg);
 		DispatchMessage(&msg);
+	}
 
-		// キー情報の取得
-		static byte keyState[256]{};
-		if (GetKeyboardState(keyState)) {
-			Input::instance().updateKeyState(keyState);
-		}
+	// キー情報の取得
+	static byte keyState[256]{};
+	if (GetKeyboardState(keyState)) {
+		Input::instance().updateKeyState(keyState);
 	}
 
 	return true;

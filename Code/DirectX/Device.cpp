@@ -1,9 +1,9 @@
 #include "Device.h"
 
-#include <cassert>
+#include "DXGI.h"
 
-#pragma comment(lib, "d3d12.lib")
-#pragma comment(lib, "dxguid.lib")
+#include <cassert>
+#include <dxgi1_4.h>
 
 bool Device::create(const DXGI& dxgi) noexcept {
 	const auto hr = D3D12CreateDevice(dxgi.displayAdapter().Get(), D3D_FEATURE_LEVEL_12_0, IID_PPV_ARGS(&_device));

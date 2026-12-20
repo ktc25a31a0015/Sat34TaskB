@@ -1,8 +1,10 @@
 #include "CommandQueue.h"
 
+#include "Device.h"
+
 #include <cassert>
 
-bool CommandQueue::create(const Device& device) noexcept {
+bool CommandQueue::create() noexcept {
 	// コマンドキューの設定
 	D3D12_COMMAND_QUEUE_DESC desc{};
 	desc.Type	  = D3D12_COMMAND_LIST_TYPE_DIRECT;		 // ダイレクトコマンドキュー
@@ -10,7 +12,7 @@ bool CommandQueue::create(const Device& device) noexcept {
 	desc.Flags	  = D3D12_COMMAND_QUEUE_FLAG_NONE;		 // 特別フラグなし
 	desc.NodeMask = 0;									 // GPU の使用は１つのみ
 
-	const auto hr = device.get()->CreateCommandQueue(&desc, IID_PPV_ARGS(&_commandQueue));
+	const auto hr = Device::instance().get()->CreateCommandQueue(&desc, IID_PPV_ARGS(&_commandQueue));
 	if (FAILED(hr)) {
 		assert(false && "コマンドキューの作成に失敗。");
 

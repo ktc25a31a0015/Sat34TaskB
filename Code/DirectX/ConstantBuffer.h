@@ -1,9 +1,11 @@
-#include "Device.h"
-#include "DescriptorHeap.h"
+#pragma once
+
+#include <d3d12.h>
 
 #include <wrl/client.h>
-
 using Microsoft::WRL::ComPtr;
+
+class DescriptorHeap;
 
 class ConstantBuffer final {
 public:
@@ -11,11 +13,11 @@ public:
 	~ConstantBuffer() = default;
 
 private:
-	ComPtr<ID3D12Resource> _constantBuffer{};
-	D3D12_GPU_DESCRIPTOR_HANDLE _gpuHandle{};
+	ComPtr<ID3D12Resource> _constantBuffer;
+	D3D12_GPU_DESCRIPTOR_HANDLE _gpuHandle;
 
 public:
-	bool create(const Device& device, const DescriptorHeap& heap, UINT bufferSize, UINT descriptorIndex) noexcept;
+	bool create(const DescriptorHeap& heap, UINT bufferSize, UINT descriptorIndex) noexcept;
 
 	ComPtr<ID3D12Resource> constantBuffer() const noexcept;
 

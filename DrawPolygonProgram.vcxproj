@@ -19,6 +19,11 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="external\DirectXTex\DirectXTex\DirectXTex_Desktop_2022.vcxproj">
+      <Project>{371b9fa9-4c90-4ac6-a123-aced756d6c77}</Project>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
     <ClCompile Include="Code\DirectX\CommandAllocator.cpp" />
     <ClCompile Include="Code\DirectX\CommandList.cpp" />
     <ClCompile Include="Code\DirectX\CommandQueue.cpp" />
@@ -64,13 +69,9 @@
     <ClInclude Include="Code\Draw\Texture.h" />
     <ClInclude Include="Code\Object\Camera.h" />
     <ClInclude Include="Code\Object\Object.h" />
+    <ClInclude Include="Code\Singleton.h" />
     <ClInclude Include="Code\Window\Input.h" />
     <ClInclude Include="Code\Window\Window.h" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="external\DirectXTex\DirectXTex\DirectXTex_Desktop_2022.vcxproj">
-      <Project>{371b9fa9-4c90-4ac6-a123-aced756d6c77}</Project>
-    </ProjectReference>
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>

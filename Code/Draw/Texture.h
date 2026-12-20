@@ -1,12 +1,12 @@
 #pragma once
 
-#include "../DirectX/Device.h"
-#include "../DirectX/CommandList.h"
-#include "../DirectX/DescriptorHeap.h"
+#include <d3d12.h>
 
 #include <wrl/client.h>
-
 using Microsoft::WRL::ComPtr;
+
+class CommandList;
+class DescriptorHeap;
 
 class Texture final {
 public:
@@ -19,7 +19,7 @@ private:
 	D3D12_GPU_DESCRIPTOR_HANDLE _gpuHandle{};
 
 public:
-	bool create(const Device& device, const CommandList& commandList, const DescriptorHeap& heap, UINT slotIndex) noexcept;
+	bool create(const CommandList& commandList, const DescriptorHeap& heap, UINT slotIndex) noexcept;
 
 	D3D12_GPU_DESCRIPTOR_HANDLE getGpuHandle() const noexcept { return _gpuHandle; };
 };

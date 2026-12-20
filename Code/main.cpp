@@ -14,14 +14,19 @@
 #include "DirectX/RootSignature.h"
 #include "DirectX/Shader.h"
 #include "DirectX/SwapChain.h"
-#include "Draw/Texture.h"
 #include "Draw/Polygon/PolygonBase.h"
 #include "Draw/Polygon/QuadPolygon.h"
 #include "Draw/Polygon/TrianglePolygon.h"
+#include "Draw/Texture.h"
 #include "Object/Camera.h"
 #include "Object/Object.h"
 
 #include <cassert>
+
+#pragma comment(lib, "d3d12.lib")   // DirectX12 の本体処理を利用する為に必要なライブラリ
+#pragma comment(lib, "dxgi.lib")    // 画面への表示や管理を行う機能を利用する為のライブラリ
+#pragma comment(lib, "dxguid.lib")  // DirectX12 オブジェクトを利用する為に必要なライブラリ
+#pragma comment(lib, "d3dcompiler.lib")
 
 class Application final {
 public:
@@ -31,7 +36,6 @@ public:
 private:
 	Window			 _windowInsntance{};
 	DXGI			 _dxgiInstance{};
-	Device			 _deviceInstance{};
 	CommandQueue	 _commandQueueInstance{};
 	SwapChain		 _swapChainInstance{};
 	DescriptorHeap	 _descriptorHeapInstance{};
@@ -66,7 +70,7 @@ private:
 
 public:
 	bool initialize(HINSTANCE instance) noexcept {
-		if (S_OK != _windowInsntance.create(instance, 1280, 720, "MyApp")) {
+		if (S_OK != _windowInsntance.create(instance, 1920, 1080, "MyApp")) {
 			assert(false && "ウィンドウの作成に失敗しました。");
 
 			return false;
@@ -78,13 +82,13 @@ public:
 			return false;
 		}
 
-		if (!_deviceInstance.create(_dxgiInstance)) {
+		if (!Device::instance().create(_dxgiInstance)) {
 			assert(false && "デバイスの作成に失敗しました。");
 
 			return false;
 		}
 
-		if (!_commandQueueInstance.create(_deviceInstance)) {
+		if (!_commandQueueInstance.create()) {
 			assert(false && "コマンドキューの作成に失敗しました。");
 
 			return false;
@@ -96,57 +100,57 @@ public:
 			return false;
 		}
 
-		if (!_descriptorHeapInstance.create(_deviceInstance, D3D12_DESCRIPTOR_HEAP_TYPE_RTV, _swapChainInstance.getDesc().BufferCount)) {
+		if (!_descriptorHeapInstance.create(D3D12_DESCRIPTOR_HEAP_TYPE_RTV, _swapChainInstance.getDesc().BufferCount)) {
 			assert(false && "ディスクリプタヒープの作成に失敗しました。");
 
 			return false;
 		}
 
-		if (!_renderTargetInstance.createBackBuffer(_deviceInstance, _swapChainInstance, _descriptorHeapInstance)) {
+		if (!_renderTargetInstance.createBackBuffer(_swapChainInstance, _descriptorHeapInstance)) {
 			assert(false && "レンダーターゲットの作成に失敗しました。");
 
 			return false;
 		}
 
-		if (!_commandAllocatorInstance[0].create(_deviceInstance, D3D12_COMMAND_LIST_TYPE_DIRECT)) {
+		if (!_commandAllocatorInstance[0].create(D3D12_COMMAND_LIST_TYPE_DIRECT)) {
 			assert(false && "コマンドアロケータ０の作成に失敗しました。");
 
 			return false;
 		}
 
-		if (!_commandAllocatorInstance[1].create(_deviceInstance, D3D12_COMMAND_LIST_TYPE_DIRECT)) {
+		if (!_commandAllocatorInstance[1].create(D3D12_COMMAND_LIST_TYPE_DIRECT)) {
 			assert(false && "コマンドアロケータ１の作成に失敗しました。");
 
 			return false;
 		}
 
-		if (!_commandListInstance.create(_deviceInstance, _commandAllocatorInstance[0])) {
+		if (!_commandListInstance.create(_commandAllocatorInstance[0])) {
 			assert(false && "コマンドリストの作成に失敗しました。");
 
 			return false;
 		}
 
-		if (!_fenceInstance.create(_deviceInstance)) {
+		if (!_fenceInstance.create()) {
 			assert(false && "フェンスの作成に失敗しました。");
 
 			return false;
 		}
 
-		if (!_trianglePolyInstance.create(_deviceInstance)) {
+		if (!_trianglePolyInstance.create()) {
 			assert(false && "三角形ポリゴンの作成に失敗しました。");
 
 			return false;
 		}
 		_triangleObjInstance.initialize({ 0.2f, 0.f, -0.1f }, { 1, 1, 1, 1 });
 
-		if (!_quadPolyInstance.create(_deviceInstance)) {
+		if (!_quadPolyInstance.create()) {
 			assert(false && "四角形ポリゴンの作成に失敗しました。");
 
 			return false;
 		}
 		_quadObjInstance.initialize({ -0.2f, 0.f, 0.1f }, { 1, 1, 1, 1 });
 
-		if (!_rootSignatureInstance.create(_deviceInstance)) {
+		if (!_rootSignatureInstance.create()) {
 			assert(false && "ルートシグネチャの作成に失敗しました。");
 
 			return false;
@@ -158,24 +162,24 @@ public:
 			return false;
 		}
 
-		if (!_pipelineStateObjctInstance.create(_deviceInstance, _shaderInstance, _rootSignatureInstance)) {
+		if (!_pipelineStateObjctInstance.create(_shaderInstance, _rootSignatureInstance)) {
 			assert(false && "パイプラインステートオブジェクトの作成に失敗しました。");
 
 			return false;
 		}
 
 		// カメラの生成
-		_cameraInstance.initialize();
+		_cameraInstance.initialize(_windowInsntance);
 
 		// デプスバッファ
 		// デプスバッファ用のディスクリプタヒープの作成
-		if (!_depthBufferDescriptorHeapInstance.create(_deviceInstance, D3D12_DESCRIPTOR_HEAP_TYPE_DSV, 1)) {
+		if (!_depthBufferDescriptorHeapInstance.create(D3D12_DESCRIPTOR_HEAP_TYPE_DSV, 1)) {
 			assert(false && "デプスバッファ用のディスクリプタヒープのの作成に失敗しました。");
 
 			return false;
 		}
 		// デプスバッファの作成
-		if (!_depthBufferInstance.create(_deviceInstance, _depthBufferDescriptorHeapInstance, _windowInsntance)) {
+		if (!_depthBufferInstance.create(_depthBufferDescriptorHeapInstance, _windowInsntance)) {
 			assert(false && "デプスバッファの作成に失敗しました。");
 
 			return false;
@@ -183,7 +187,7 @@ public:
 
 		// 定数バッファ用ディスクリプタヒープの生成
 		// 定数バッファ要は CBV_SRV_UAV タイプで２つ分確保
-		if (!_constantBufferDescriptorHeapInstance.create(_deviceInstance, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 4, true)) {
+		if (!_constantBufferDescriptorHeapInstance.create(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 4, true)) {
 			assert(false && "定数バッファ用ディスクリプタヒープの生成に失敗しました");
 
 			return false;
@@ -191,7 +195,7 @@ public:
 
 		// カメラ用コンスタントバッファの生成
 		// カメラ用はディスクリプタヒープの先頭に生成
-		if (!_cameraConstantBufferInstance.create(_deviceInstance, _constantBufferDescriptorHeapInstance, sizeof(Camera::ConstBufferData), 0)) {
+		if (!_cameraConstantBufferInstance.create(_constantBufferDescriptorHeapInstance, sizeof(Camera::ConstBufferData), 0)) {
 			assert(false && "カメラ用コンスタントバッファの生成に失敗しました");
 
 			return false;
@@ -199,7 +203,7 @@ public:
 
 		// 三角形ポリゴン用コンスタントバッファの生成
 		// 三角形ポリゴン用はディスクリプタヒープの２番目に生成
-		if (!_triangleConstantBufferInstance.create(_deviceInstance, _constantBufferDescriptorHeapInstance, sizeof(PolygonBase::ConstBufferData), 1)) {
+		if (!_triangleConstantBufferInstance.create(_constantBufferDescriptorHeapInstance, sizeof(PolygonBase::ConstBufferData), 1)) {
 			assert(false && "三角形ポリゴン用コンスタントバッファの生成に失敗しました");
 
 			return false;
@@ -207,7 +211,7 @@ public:
 
 		// 四角形ポリゴン用コンスタントバッファの生成
 		// 四角形ポリゴン用はディスクリプタヒープの３番目に生成
-		if (!_quadConstantBufferInstance.create(_deviceInstance, _constantBufferDescriptorHeapInstance, sizeof(PolygonBase::ConstBufferData), 2)) {
+		if (!_quadConstantBufferInstance.create(_constantBufferDescriptorHeapInstance, sizeof(PolygonBase::ConstBufferData), 2)) {
 			assert(false && "四角形ポリゴン用コンスタントバッファの生成に失敗しました");
 
 			return false;
@@ -217,7 +221,7 @@ public:
 		_commandAllocatorInstance[0].reset();
 		_commandListInstance.reset(_commandAllocatorInstance[0]);
 
-		if (!_texInstance.create(_deviceInstance, _commandListInstance, _constantBufferDescriptorHeapInstance, 3)) {
+		if (!_texInstance.create(_commandListInstance, _constantBufferDescriptorHeapInstance, 3)) {
 			assert(false && "テクスチャの作成に失敗しました。");
 
 			return false;
@@ -274,7 +278,7 @@ public:
 			_commandListInstance.get()->ResourceBarrier(1, &pToRT);
 
 			// レンダーターゲットの設定
-			D3D12_CPU_DESCRIPTOR_HANDLE handles[] = { _renderTargetInstance.getDescriptorHandle(_deviceInstance, _descriptorHeapInstance, backBufferIndex) };
+			D3D12_CPU_DESCRIPTOR_HANDLE handles[] = { _renderTargetInstance.getDescriptorHandle(_descriptorHeapInstance, backBufferIndex) };
 			// デプスバッファのハンドルも設定
 			D3D12_CPU_DESCRIPTOR_HANDLE depthHandle = _depthBufferInstance.getCpuDescriptorHandle();
 			_commandListInstance.get()->OMSetRenderTargets(1, handles, false, &depthHandle);

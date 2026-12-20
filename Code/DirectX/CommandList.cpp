@@ -1,9 +1,12 @@
 #include "CommandList.h"
 
+#include "Device.h"
+#include "CommandAllocator.h"
+
 #include <cassert>
 
-bool CommandList::create(const Device& device, const CommandAllocator& commandAllocator) noexcept {
-	const auto hr = device.get()->CreateCommandList(0, commandAllocator.getType(), commandAllocator.get().Get(), nullptr, IID_PPV_ARGS(&_commandList));
+bool CommandList::create(const CommandAllocator& commandAllocator) noexcept {
+	const auto hr = Device::instance().get()->CreateCommandList(0, commandAllocator.getType(), commandAllocator.get().Get(), nullptr, IID_PPV_ARGS(&_commandList));
 	if (FAILED(hr)) {
 		assert(false && "コマンドリストの作成に失敗しました。");
 

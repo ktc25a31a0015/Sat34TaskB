@@ -1,8 +1,12 @@
 #include "DepthBuffer.h"
 
+#include "Device.h"
+#include "DescriptorHeap.h"
+#include "../Window/Window.h"
+
 #include <cassert>
 
-bool DepthBuffer::create(const Device& device, const DescriptorHeap& heap, const Window& window) noexcept {
+bool DepthBuffer::create(const DescriptorHeap& heap, const Window& window) noexcept {
 	// ウィンドウサイズを取得
 	const auto [w, h] = window.size();
 
@@ -28,7 +32,7 @@ bool DepthBuffer::create(const Device& device, const DescriptorHeap& heap, const
 	clearValue.DepthStencil.Depth = 1.f;
 	clearValue.DepthStencil.Stencil = 0;
 
-	const auto res = device.get()->CreateCommittedResource(
+	const auto res = Device::instance().get()->CreateCommittedResource(
 		&heapProps,
 		D3D12_HEAP_FLAG_NONE,
 		&depthDesc,
@@ -60,7 +64,7 @@ bool DepthBuffer::create(const Device& device, const DescriptorHeap& heap, const
 	_handle = heap.get()->GetCPUDescriptorHandleForHeapStart();
 
 	// デプスビューの作成
-	device.get()->CreateDepthStencilView(_depthBuffer.Get(), &dsvDesc, _handle);
+	Device::instance().get()->CreateDepthStencilView(_depthBuffer.Get(), &dsvDesc, _handle);
 
 	return true;
 }

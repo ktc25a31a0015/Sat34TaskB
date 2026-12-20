@@ -1,8 +1,10 @@
 #include "RootSignature.h"
 
+#include "Device.h"
+
 #include <cassert>
 
-bool RootSignature::create(const Device& device) {
+bool RootSignature::create() {
     // 描画に必要なリソースをシェーダに伝える
 
     // コンスタントバッファ( スロット b0 )
@@ -82,7 +84,7 @@ bool RootSignature::create(const Device& device) {
     }
     else {
         // ルートシグネチャの生成
-        res = device.get()->CreateRootSignature(
+        res = Device::instance().get()->CreateRootSignature(
             0,
             signature->GetBufferPointer(),
             signature->GetBufferSize(),

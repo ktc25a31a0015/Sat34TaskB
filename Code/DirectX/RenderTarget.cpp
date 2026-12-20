@@ -1,8 +1,13 @@
 #include "RenderTarget.h"
 
-#include <cassert>
+#include "Device.h"
+#include "SwapChain.h"
+#include "DescriptorHeap.h"
 
-bool RenderTarget::createBackBuffer(const Device& device, const SwapChain& swapChain, const DescriptorHeap& heap) noexcept {
+#include <cassert>
+#include <dxgi1_4.h>
+
+bool RenderTarget::createBackBuffer(const SwapChain& swapChain, const DescriptorHeap& heap) noexcept {
 	const auto& desc = swapChain.getDesc();
 
 	_renderTargets.resize(desc.BufferCount);
@@ -22,16 +27,16 @@ bool RenderTarget::createBackBuffer(const Device& device, const SwapChain& swapC
 		}
 
 		// レンダーターゲットビューを作成してディスクリプタヒープのハンドルと関連付ける
-		device.get()->CreateRenderTargetView(_renderTargets[i].Get(), nullptr, handle);
+		Device::instance().get()->CreateRenderTargetView(_renderTargets[i].Get(), nullptr, handle);
 
 		// 次のハンドルへ
-		handle.ptr += device.get()->GetDescriptorHandleIncrementSize(heapType);
+		handle.ptr += Device::instance().get()->GetDescriptorHandleIncrementSize(heapType);
 	}
 
 	return true;
 }
 
-D3D12_CPU_DESCRIPTOR_HANDLE RenderTarget::getDescriptorHandle(const Device& device, const DescriptorHeap& heap, UINT index) const noexcept {
+D3D12_CPU_DESCRIPTOR_HANDLE RenderTarget::getDescriptorHandle(const DescriptorHeap& heap, UINT index) const noexcept {
 	if (index >= _renderTargets.size() || !_renderTargets[index]) {
 		assert(false && "不正なレンダーターゲットです。");
 	}
@@ -42,7 +47,7 @@ D3D12_CPU_DESCRIPTOR_HANDLE RenderTarget::getDescriptorHandle(const Device& devi
 	assert(heapType == D3D12_DESCRIPTOR_HEAP_TYPE_RTV && "ディスクリプタヒープのタイプが RTV ではありません。");
 
 	// インデックスに応じてハンドルを移動
-	handle.ptr += index * device.get()->GetDescriptorHandleIncrementSize(heapType);
+	handle.ptr += index * Device::instance().get()->GetDescriptorHandleIncrementSize(heapType);
 
 	return handle;
 }

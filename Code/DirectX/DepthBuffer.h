@@ -1,12 +1,12 @@
 #pragma once
 
-#include "Device.h"
-#include "DescriptorHeap.h"
-#include "../Window/Window.h"
+#include <d3d12.h>
 
 #include <wrl/client.h>
-
 using Microsoft::WRL::ComPtr;
+
+class DescriptorHeap;
+class Window;
 
 class DepthBuffer final {
 public:
@@ -18,7 +18,7 @@ private:
 	D3D12_CPU_DESCRIPTOR_HANDLE _handle{};		// ディスクリプタハンドル
 
 public:
-	bool create(const Device& device, const DescriptorHeap& heap, const Window& window) noexcept;
+	bool create(const DescriptorHeap& heap, const Window& window) noexcept;
 
 	ComPtr<ID3D12Resource> depthBuffer() const noexcept;
 

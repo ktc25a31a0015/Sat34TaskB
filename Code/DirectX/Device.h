@@ -1,14 +1,18 @@
 #pragma once
 
-#include "DXGI.h"
+#include "../Singleton.h"
+
 #include <d3d12.h>
 
 #include <wrl/client.h>
-
 using Microsoft::WRL::ComPtr;
 
-class Device final {
-public:
+class DXGI;
+
+class Device final : public Singleton<Device> {
+	friend class Singleton<Device>;
+
+private:
 	Device() = default;
 	~Device() = default;
 

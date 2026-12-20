@@ -2,6 +2,8 @@
 
 #include <DirectXMath.h>
 
+class Window;
+
 class Camera final {
 public:
 	Camera() = default;
@@ -22,7 +24,7 @@ private:
 	DirectX::XMFLOAT3 _up{};		// ƒJƒƒ‰‚Ìã•ûŒü
 
 public:
-	void initialize() noexcept;
+	void initialize(const Window& window) noexcept;
 
 	void update() noexcept;
 

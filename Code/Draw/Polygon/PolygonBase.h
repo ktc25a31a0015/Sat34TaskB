@@ -1,14 +1,14 @@
 #pragma once
 
-#include "../../DirectX/Device.h"
-#include "../../DirectX/CommandList.h"
-
-#include <DirectXMath.h>
-#include <wrl/client.h>
-#include <span>
 #include <array>
+#include <d3d12.h>
+#include <DirectXMath.h>
+#include <span>
 
+#include <wrl/client.h>
 using Microsoft::WRL::ComPtr;
+
+class CommandList;
 
 class PolygonBase {
 public:
@@ -24,7 +24,7 @@ public:
 	};
 
 public:
-	explicit PolygonBase(const UINT vertexCount, const D3D_PRIMITIVE_TOPOLOGY topology, std::span<const Vertex> vertices, std::span<const uint16_t> indices)
+	explicit PolygonBase(UINT vertexCount, D3D_PRIMITIVE_TOPOLOGY topology, std::span<const Vertex> vertices, std::span<const uint16_t> indices)
 		: _vertexCount(vertexCount), _topology(topology), _vertices(vertices), _indices(indices) {}
 	~PolygonBase() = default;
 
@@ -41,11 +41,11 @@ protected:
 	D3D12_INDEX_BUFFER_VIEW  _indexBufferView  = {};
 
 public:
-	bool create(const Device& device) noexcept;
+	bool create() noexcept;
 	
 	void draw(const CommandList& commandList) noexcept;
 
 private:
-	bool createVertexBuffer(const Device& device) noexcept;
-	bool createIndexBuffer(const Device& device)  noexcept;
+	bool createVertexBuffer() noexcept;
+	bool createIndexBuffer()  noexcept;
 };

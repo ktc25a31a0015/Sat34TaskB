@@ -1,9 +1,8 @@
 #pragma once
 
-#include "Device.h"
+#include <d3d12.h>
 
 #include <wrl/client.h>
-
 using Microsoft::WRL::ComPtr;
 
 class CommandAllocator final {
@@ -18,10 +17,9 @@ private:
 public:
 	/**
 	 * @brief コマンドアロケータ作成
-	 * @param device デバイスクラスのインスタンス
 	 * @param type   コマンドリストのタイプ
 	 */
-	bool create(const Device& device, const D3D12_COMMAND_LIST_TYPE type) noexcept;
+	bool create(D3D12_COMMAND_LIST_TYPE type) noexcept;
 
 	void reset() noexcept;
 

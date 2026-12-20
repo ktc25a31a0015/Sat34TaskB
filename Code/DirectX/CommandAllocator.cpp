@@ -1,11 +1,13 @@
 #include "CommandAllocator.h"
 
+#include "Device.h"
+
 #include <cassert>
 
-bool CommandAllocator::create(const Device& device, const D3D12_COMMAND_LIST_TYPE type) noexcept {
+bool CommandAllocator::create(D3D12_COMMAND_LIST_TYPE type) noexcept {
 	_type = type;
 
-	const auto hr = device.get()->CreateCommandAllocator(_type, IID_PPV_ARGS(&_commandAllocator));
+	const auto hr = Device::instance().get()->CreateCommandAllocator(_type, IID_PPV_ARGS(&_commandAllocator));
 	if (FAILED(hr)) {
 		assert(false && "コマンドアロケータの作成に失敗しました。");
 

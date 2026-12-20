@@ -1,10 +1,12 @@
 #include "Fence.h"
 
+#include "Device.h"
+
 #include <cassert>
 
-bool Fence::create(const Device& device) noexcept {
+bool Fence::create() noexcept {
 	// フェンスの作成
-	HRESULT hr = device.get()->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&_fence));
+	HRESULT hr = Device::instance().get()->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&_fence));
 	if (FAILED(hr)) {
 		assert(false && "フェンスの作成に失敗しました。");
 

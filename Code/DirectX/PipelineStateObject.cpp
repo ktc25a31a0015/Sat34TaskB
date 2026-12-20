@@ -1,5 +1,9 @@
 #include "PipelineStateObject.h"
 
+#include "Device.h"
+#include "RootSignature.h"
+#include "Shader.h"
+
 #include <cassert>
 
 namespace BlendState {
@@ -89,7 +93,7 @@ namespace BlendState {
 	};
 }
 
-bool PipelineStateObject::create(const Device& device, const Shader& shader, const RootSignature& rootSignature) noexcept {
+bool PipelineStateObject::create(const Shader& shader, const RootSignature& rootSignature) noexcept {
 	D3D12_INPUT_ELEMENT_DESC inputElementDescs[] = {
 		{
 			"POSITION",									// セマンティック名
@@ -176,7 +180,7 @@ bool PipelineStateObject::create(const Device& device, const Shader& shader, con
 	psoDesc.SampleDesc.Count		= 1;
 
 	// PSO作成
-	auto res = device.get()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&_pipelineState));
+	auto res = Device::instance().get()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&_pipelineState));
 	if (FAILED(res)) {
 		assert(false && "パイプラインステートの作成に失敗");
 

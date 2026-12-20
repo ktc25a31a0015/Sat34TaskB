@@ -1,10 +1,8 @@
 #include "Shader.h"
 
-#include <d3dcompiler.h>
 #include <cassert>
+#include <d3dcompiler.h>
 #include <string>
-
-#pragma comment(lib, "d3dcompiler.lib")
 
 bool Shader::create() {
 	ComPtr<ID3DBlob> error = nullptr; // ƒRƒ“ƒpƒCƒ‹¬Œ÷‚Í nullptr ‚Ì‚Ü‚Ü
