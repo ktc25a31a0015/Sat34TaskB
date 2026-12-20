@@ -1,11 +1,11 @@
 // カメラコンスタントバッファ
-cbuffer ConstantBuffer : register(b0) {
+cbuffer CameraBuffer : register(b0) {
 	matrix view;
 	matrix projection;
 };
 
 // ポリゴンコンスタントバッファ
-cbuffer ConstantBuffer : register(b1)
+cbuffer PolygonBuffer : register(b1)
 {
     matrix world;
     float4 color;
@@ -50,5 +50,5 @@ VSOutput vs(VSInput input) {
 /* ピクセルシェーダー */
 float4 ps(VSOutput input) : SV_TARGET
 {
-	return g_texture.Sample(g_sampler, input.uv);
+	return input.color *  g_texture.Sample(g_sampler, input.uv);
 }

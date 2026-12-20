@@ -4,7 +4,7 @@
 
 bool ConstantBuffer::create(const Device& device, const DescriptorHeap& heap, UINT bufferSize, UINT descriptorIndex) noexcept {
 	// アライメント済みのサイズの計算
-	const auto size = (sizeof(bufferSize) + 255) & ~255;
+	const auto size = (bufferSize + 255) & ~255;
 
 	// バッファリソースの作成
 	D3D12_HEAP_PROPERTIES heapProps{};

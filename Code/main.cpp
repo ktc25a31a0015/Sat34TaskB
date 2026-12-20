@@ -167,6 +167,20 @@ public:
 		// カメラの生成
 		_cameraInstance.initialize();
 
+		// デプスバッファ
+		// デプスバッファ用のディスクリプタヒープの作成
+		if (!_depthBufferDescriptorHeapInstance.create(_deviceInstance, D3D12_DESCRIPTOR_HEAP_TYPE_DSV, 1)) {
+			assert(false && "デプスバッファ用のディスクリプタヒープのの作成に失敗しました。");
+
+			return false;
+		}
+		// デプスバッファの作成
+		if (!_depthBufferInstance.create(_deviceInstance, _depthBufferDescriptorHeapInstance, _windowInsntance)) {
+			assert(false && "デプスバッファの作成に失敗しました。");
+
+			return false;
+		}
+
 		// 定数バッファ用ディスクリプタヒープの生成
 		// 定数バッファ要は CBV_SRV_UAV タイプで２つ分確保
 		if (!_constantBufferDescriptorHeapInstance.create(_deviceInstance, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 4, true)) {
@@ -198,6 +212,10 @@ public:
 
 			return false;
 		}
+		
+		/* テクスチャのアップロード */
+		_commandAllocatorInstance[0].reset();
+		_commandListInstance.reset(_commandAllocatorInstance[0]);
 
 		if (!_texInstance.create(_deviceInstance, _commandListInstance, _constantBufferDescriptorHeapInstance, 3)) {
 			assert(false && "テクスチャの作成に失敗しました。");
@@ -205,19 +223,28 @@ public:
 			return false;
 		}
 
-		// デプスバッファ
-		// デプスバッファ用のディスクリプタヒープの作成
-		if (!_depthBufferDescriptorHeapInstance.create(_deviceInstance, D3D12_DESCRIPTOR_HEAP_TYPE_DSV, 1)) {
-			assert(false && "デプスバッファ用のディスクリプタヒープのの作成に失敗しました。");
+		HRESULT hr = _commandListInstance.get()->Close();
+		if (FAILED(hr)) {
+			assert(false && "コマンドリストのクローズに失敗しました。");
 
 			return false;
 		}
-		// デプスバッファの作成
-		if (!_depthBufferInstance.create(_deviceInstance, _depthBufferDescriptorHeapInstance, _windowInsntance)) {
-			assert(false && "デプスバッファの作成に失敗しました。");
+
+		// GPU へコマンドリストを送信
+		ID3D12CommandList* commandLists[] = { _commandListInstance.get().Get() };
+		_commandQueueInstance.get()->ExecuteCommandLists(_countof(commandLists), commandLists);
+
+		// テクスチャのアップロード完了を待つ
+		const UINT64 uploadFenceValue = _nextFenceValue++;
+
+		hr = _commandQueueInstance.get()->Signal(_fenceInstance.get().Get(), uploadFenceValue);
+		if (FAILED(hr)) {
+			assert(false && "フェンスのシグナルに失敗しました。");
 
 			return false;
 		}
+
+		_fenceInstance.wait(uploadFenceValue);
 
 		return true;
 	}
@@ -298,6 +325,8 @@ public:
 			// パイプランステートの設定
 			_commandListInstance.get()->SetPipelineState(_pipelineStateObjctInstance.get().Get());
 
+			_commandListInstance.get()->SetGraphicsRootDescriptorTable(2, _texInstance.getGpuHandle());
+
 			{
 				// 四角形ポリゴンのコンスタントバッファへデータ転送
 				PolygonBase::ConstBufferData quadData{
@@ -323,7 +352,7 @@ public:
 				_triangleConstantBufferInstance.constantBuffer()->Map(0, nullptr, reinterpret_cast<void**>(&pTriangleData));
 				memcpy_s(pTriangleData, sizeof(triangleData), &triangleData, sizeof(triangleData));
 				_triangleConstantBufferInstance.constantBuffer()->Unmap(0, nullptr);
-				_commandListInstance.get()->SetGraphicsRootDescriptorTable(2, _texInstance.getGpuHandle());
+				_commandListInstance.get()->SetGraphicsRootDescriptorTable(1, _triangleConstantBufferInstance.getGpuDescriptorHandle());
 
 				// 三角形ポリゴンの描画
 				_trianglePolyInstance.draw(_commandListInstance);
