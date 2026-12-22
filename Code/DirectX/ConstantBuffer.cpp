@@ -57,7 +57,7 @@ bool ConstantBuffer::create(UINT bufferSize, UINT descriptorIndex) noexcept {
 	cpuHandle.ptr += descriptorIndex * cbvDescriptorSize;
 
 	// コンスタントバッファビューとハンドルを関連付ける
-	Device::instance().get()->CreateConstantBufferView(&cbvDesc, cpuHandle);
+	device->CreateConstantBufferView(&cbvDesc, cpuHandle);
 
 	// GPU用ディスクリプタハンドルを保存
 	_gpuHandle = heap->GetGPUDescriptorHandleForHeapStart();

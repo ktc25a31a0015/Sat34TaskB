@@ -11,8 +11,8 @@ public:
 	~ConstantBuffer() = default;
 
 private:
-	ComPtr<ID3D12Resource> _constantBuffer;
-	D3D12_GPU_DESCRIPTOR_HANDLE _gpuHandle;
+	ComPtr<ID3D12Resource> _constantBuffer{};
+	D3D12_GPU_DESCRIPTOR_HANDLE _gpuHandle{};
 
 public:
 	bool create(UINT bufferSize, UINT descriptorIndex) noexcept;

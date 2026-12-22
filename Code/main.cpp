@@ -64,6 +64,7 @@ private:
 	ConstantBuffer _cameraConstantBufferInstance{};
 
 	Texture _texInstance{};
+	Texture _secondTexInstance{};
 
 public:
 	bool initialize(HINSTANCE instance) noexcept {
@@ -98,7 +99,7 @@ public:
 		}
 
 		// 使用する全てのディスクリプタヒープの集約
-		if (!DescriptorHeap::instance().create(_swapChainInstance.getDesc().BufferCount, 1, 4)) {
+		if (!DescriptorHeap::instance().create(_swapChainInstance.getDesc().BufferCount, 1, 5)) {
 			assert(false && "ディスクリプタヒープの作成に失敗しました。");
 
 			return false;
@@ -206,8 +207,14 @@ public:
 
 		// テクスチャ用アップロードバッファの生成
 		// テクスチャ用はディスクリプタヒープの４番目に作成
-		if (!_texInstance.create(_commandListInstance, 3)) {
+		if (!_texInstance.create(L"texture.png", _commandListInstance, 3)) {
 			assert(false && "テクスチャの作成に失敗しました。");
+
+			return false;
+		}
+
+		if (!_secondTexInstance.create(L"second.png", _commandListInstance, 4)) {
+			assert(false && "２つ目のテクスチャの作成に失敗しました");
 
 			return false;
 		}
@@ -331,6 +338,8 @@ public:
 				// 四角形ポリゴンの描画
 				_quadPolyInstance.draw(_commandListInstance);
 			}
+
+			_commandListInstance.get()->SetGraphicsRootDescriptorTable(2, _secondTexInstance.getGpuHandle());
 
 			{
 				// 三角形ポリゴンのコンスタントバッファへデータ転送

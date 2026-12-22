@@ -18,7 +18,7 @@ private:
 	D3D12_GPU_DESCRIPTOR_HANDLE _gpuHandle{};
 
 public:
-	bool create(const CommandList& commandList, UINT slotIndex) noexcept;
+	bool create(const wchar_t* filePath, const CommandList& commandList, UINT slotIndex) noexcept;
 
 	D3D12_GPU_DESCRIPTOR_HANDLE getGpuHandle() const noexcept { return _gpuHandle; };
 };

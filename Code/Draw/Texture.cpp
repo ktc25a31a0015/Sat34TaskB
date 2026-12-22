@@ -7,13 +7,13 @@
 
 #include <cassert>
 
-bool Texture::create(const CommandList& commandList, UINT slotIndex) noexcept {
+bool Texture::create(const wchar_t* filePath, const CommandList& commandList, UINT slotIndex) noexcept {
 	/* テクスチャデータの読み込み */
 	DirectX::ScratchImage image;
 
 	// WIC 経由で PNG / JPG などを読み込む
 	HRESULT res = DirectX::LoadFromWICFile(
-		L"texture.png",
+		filePath,
 		DirectX::WIC_FLAGS_NONE,
 		nullptr,
 		image
@@ -37,7 +37,7 @@ bool Texture::create(const CommandList& commandList, UINT slotIndex) noexcept {
 	texDesc.Height			 = pImage->height;
 	texDesc.DepthOrArraySize = 1;
 	texDesc.MipLevels		 = 1;
-	texDesc.Format			 = DXGI_FORMAT_R8G8B8A8_UNORM;
+	texDesc.Format			 = pImage->format;
 	texDesc.SampleDesc.Count = 1;
 	texDesc.Layout			 = D3D12_TEXTURE_LAYOUT_UNKNOWN;
 	texDesc.Flags			 = D3D12_RESOURCE_FLAG_NONE;

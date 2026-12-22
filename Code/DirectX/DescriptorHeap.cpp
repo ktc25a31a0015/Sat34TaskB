@@ -5,6 +5,8 @@
 #include <cassert>
 
 bool DescriptorHeap::create(const UINT rtvNum, const UINT dsvNum, const UINT shaderNum) noexcept {
+	_shaderNum = shaderNum;
+
 	/* ヒープの設定 */
 	// レンダーターゲット用
 	D3D12_DESCRIPTOR_HEAP_DESC rtvDesc{};
@@ -82,4 +84,20 @@ ComPtr<ID3D12DescriptorHeap> DescriptorHeap::shaderHeap() const noexcept {
 	}
 
 	return _shaderHeap;
+}
+
+bool DescriptorHeap::isShaderValidIndex(UINT slotIndex) const noexcept {
+	if (!_shaderHeap) {
+		assert(false && "シェーダー用のディスクリプタヒープが未生成です。");
+
+		return false;
+	}
+
+	if (slotIndex <= _shaderNum) {
+		assert(false && "シェーダー用のディスクリプタヒープのスロット数を超過しています");
+
+		return false;
+	}
+
+	return true;
 }

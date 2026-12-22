@@ -19,6 +19,8 @@ private:
 	ComPtr<ID3D12DescriptorHeap> _dsvHeap{};
 	ComPtr<ID3D12DescriptorHeap> _shaderHeap{};
 
+	UINT _shaderNum = 0;
+
 public:
 	/**
 	 * @brief 使用する全てのディスクリプタヒープを作成する
@@ -32,4 +34,9 @@ public:
 	ComPtr<ID3D12DescriptorHeap> rtvHeap() const noexcept;
 	ComPtr<ID3D12DescriptorHeap> dsvHeap() const noexcept;
 	ComPtr<ID3D12DescriptorHeap> shaderHeap() const noexcept;
+
+	/**
+	 * @return 使いたいスロット番号がシェーダー用のディスクリプタの数未満か
+	 */
+	bool isShaderValidIndex(UINT slotIndex) const noexcept;
 };
