@@ -22,21 +22,25 @@ void Camera::initialize(const Window& window) noexcept {
 		static_cast<float>(w) / static_cast<float>(h),	// アスペクト比
 		0.1f, 100.f										// ニアクリップ、ファークリップ
 	);
+
+	_view = DirectX::XMMatrixLookAtLH(
+		DirectX::XMLoadFloat3(&_position),
+		DirectX::XMLoadFloat3(&_target),
+		DirectX::XMLoadFloat3(&_up)
+	);
 }
 
 void Camera::update() noexcept {
-	static float angle = 0.f;
-
 	// 左右の矢印キーで移動
 	if (Input::instance().getKey(VK_LEFT)) {
-		angle += _eyeMoveSpeed;
-		_position.x = _destTargetToView * std::sinf(angle);
-		_position.z = _destTargetToView * std::cosf(angle);
+		_angle += _eyeMoveSpeed;
+		_position.x = _destTargetToView * std::sinf(_angle);
+		_position.z = _destTargetToView * std::cosf(_angle);
 	}
 	else if (Input::instance().getKey(VK_RIGHT)) {
-		angle -= _eyeMoveSpeed;
-		_position.x = _destTargetToView * std::sinf(angle);
-		_position.z = _destTargetToView * std::cosf(angle);
+		_angle -= _eyeMoveSpeed;
+		_position.x = _destTargetToView * std::sinf(_angle);
+		_position.z = _destTargetToView * std::cosf(_angle);
 	}
 
 	// ビュー行列の計算

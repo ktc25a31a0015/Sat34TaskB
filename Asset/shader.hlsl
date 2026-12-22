@@ -50,5 +50,5 @@ VSOutput vs(VSInput input) {
 /* ピクセルシェーダー */
 float4 ps(VSOutput input) : SV_TARGET
 {
-	return input.color *  g_texture.Sample(g_sampler, input.uv);
+	return color *  g_texture.Sample(g_sampler, input.uv);
 }

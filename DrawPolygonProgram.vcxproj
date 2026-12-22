@@ -45,6 +45,7 @@
     <ClCompile Include="Code\main.cpp" />
     <ClCompile Include="Code\Object\Camera.cpp" />
     <ClCompile Include="Code\Object\GameObject.cpp" />
+    <ClCompile Include="Code\Object\GameObjectManager.cpp" />
     <ClCompile Include="Code\Window\Input.cpp" />
     <ClCompile Include="Code\Window\Window.cpp" />
   </ItemGroup>
@@ -69,6 +70,7 @@
     <ClInclude Include="Code\Draw\Texture.h" />
     <ClInclude Include="Code\Object\Camera.h" />
     <ClInclude Include="Code\Object\GameObject.h" />
+    <ClInclude Include="Code\Object\GameObjectManager.h" />
     <ClInclude Include="Code\Singleton.h" />
     <ClInclude Include="Code\Window\Input.h" />
     <ClInclude Include="Code\Window\Window.h" />

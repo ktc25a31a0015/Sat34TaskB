@@ -23,6 +23,8 @@ private:
 	DirectX::XMFLOAT3 _target{};	// カメラの注視点
 	DirectX::XMFLOAT3 _up{};		// カメラの上方向
 
+	float _angle = 0.f;				// カメラのアングル
+
 public:
 	void initialize(const Window& window) noexcept;
 
@@ -31,4 +33,6 @@ public:
 	DirectX::XMMATRIX XM_CALLCONV viewMatrix() const noexcept;
 
 	DirectX::XMMATRIX XM_CALLCONV projection() const noexcept;
+
+	float angle() const noexcept { return _angle; };
 };
