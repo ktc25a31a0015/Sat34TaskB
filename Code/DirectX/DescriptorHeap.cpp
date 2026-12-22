@@ -26,7 +26,8 @@ bool DescriptorHeap::create(const UINT rtvNum, const UINT dsvNum, const UINT sha
 	shaderDesc.Type				= D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
 	shaderDesc.Flags			= D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
 
-	ID3D12Device* const device = Device::instance().get().Get();
+	// デバイスの取得
+	auto* const device = Device::instance().get().Get();
 
 	/* ディスクリプタヒープの作成 */
 	// レンダーターゲット用

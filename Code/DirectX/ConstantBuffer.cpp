@@ -5,7 +5,7 @@
 
 #include <cassert>
 
-bool ConstantBuffer::create(UINT bufferSize, UINT descriptorIndex) noexcept {
+bool ConstantBuffer::create(UINT bufferSize, UINT slotIndex) noexcept {
 	// アライメント済みのサイズの計算
 	const auto size = (bufferSize + 255) & ~255;
 
@@ -24,7 +24,7 @@ bool ConstantBuffer::create(UINT bufferSize, UINT descriptorIndex) noexcept {
 	resourceDesc.Layout				= D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 
 	// デバイスを取得
-	ID3D12Device* const device = Device::instance().get().Get();
+	auto* const device = Device::instance().get().Get();
 
 	const auto res = device->CreateCommittedResource(
 		&heapProps,
@@ -46,7 +46,7 @@ bool ConstantBuffer::create(UINT bufferSize, UINT descriptorIndex) noexcept {
 	cbvDesc.SizeInBytes		= size;
 
 	// ディスクリプタヒープを取得
-	ID3D12DescriptorHeap* const heap = DescriptorHeap::instance().shaderHeap().Get();
+	auto* const heap = DescriptorHeap::instance().shaderHeap().Get();
 
 	// ディスクリプタのサイズを取得
 	UINT cbvDescriptorSize = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
@@ -54,7 +54,7 @@ bool ConstantBuffer::create(UINT bufferSize, UINT descriptorIndex) noexcept {
 	// ディスクリプタヒープの開始ハンドルを取得
 	D3D12_CPU_DESCRIPTOR_HANDLE cpuHandle = heap->GetCPUDescriptorHandleForHeapStart();
 	// 指定されたインデックス分ハンドルを進める
-	cpuHandle.ptr += descriptorIndex * cbvDescriptorSize;
+	cpuHandle.ptr += slotIndex * cbvDescriptorSize;
 
 	// コンスタントバッファビューとハンドルを関連付ける
 	device->CreateConstantBufferView(&cbvDesc, cpuHandle);
@@ -63,7 +63,7 @@ bool ConstantBuffer::create(UINT bufferSize, UINT descriptorIndex) noexcept {
 	_gpuHandle = heap->GetGPUDescriptorHandleForHeapStart();
 
 	// 指定されたインデックス分ハンドルを進める
-	_gpuHandle.ptr += descriptorIndex * cbvDescriptorSize;
+	_gpuHandle.ptr += slotIndex * cbvDescriptorSize;
 
 	return true;
 }

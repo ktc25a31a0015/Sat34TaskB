@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../Singleton.h"
+
 #include <d3d12.h>
 
 #include <wrl/client.h>
@@ -7,8 +9,10 @@ using Microsoft::WRL::ComPtr;
 
 class CommandAllocator;
 
-class CommandList final {
-public:
+class CommandList final : public Singleton<CommandList> {
+	friend class Singleton<CommandList>;
+
+private:
 	CommandList() = default;
 	~CommandList() = default;
 

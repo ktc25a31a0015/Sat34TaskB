@@ -7,7 +7,7 @@
 
 #include <cassert>
 
-bool Texture::create(const wchar_t* filePath, const CommandList& commandList, UINT slotIndex) noexcept {
+bool Texture::create(const wchar_t* filePath, UINT slotIndex) noexcept {
 	/* テクスチャデータの読み込み */
 	DirectX::ScratchImage image;
 
@@ -25,7 +25,7 @@ bool Texture::create(const wchar_t* filePath, const CommandList& commandList, UI
 	}
 
 	// ピクセルデータへのポインタを取得
-	const DirectX::Image* pImage = image.GetImages();
+	const auto* pImage = image.GetImages();
 
 	/* GPU リソースの作成 */
 	D3D12_HEAP_PROPERTIES defaultHeap{};
@@ -43,7 +43,7 @@ bool Texture::create(const wchar_t* filePath, const CommandList& commandList, UI
 	texDesc.Flags			 = D3D12_RESOURCE_FLAG_NONE;
 
 	// デバイスを取得
-	ID3D12Device* const device = Device::instance().get().Get();
+	auto* const device = Device::instance().get().Get();
 
 	res = device->CreateCommittedResource(
 		&defaultHeap,
@@ -116,6 +116,9 @@ bool Texture::create(const wchar_t* filePath, const CommandList& commandList, UI
 
 	_uploadBuffer->Unmap(0, nullptr);
 
+	// コマンドリストの取得
+	auto* const commandList = CommandList::instance().get().Get();
+
 	/* VRAM へのコピー */
 	// コピー元
 	D3D12_TEXTURE_COPY_LOCATION src{};
@@ -129,7 +132,7 @@ bool Texture::create(const wchar_t* filePath, const CommandList& commandList, UI
 	dst.Type			 = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
 	dst.SubresourceIndex = 0;
 
-	commandList.get()->CopyTextureRegion(&dst, 0, 0, 0, &src, nullptr);
+	commandList->CopyTextureRegion(&dst, 0, 0, 0, &src, nullptr);
 
 	D3D12_RESOURCE_BARRIER barrier{};
 	barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
@@ -138,7 +141,7 @@ bool Texture::create(const wchar_t* filePath, const CommandList& commandList, UI
 	barrier.Transition.StateAfter	= D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
 	barrier.Transition.Subresource	= D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
 
-	commandList.get()->ResourceBarrier(1, &barrier);
+	commandList->ResourceBarrier(1, &barrier);
 
 	// 共通ヒープの指定スロット（slotIndex = 3）に SRV を作成
 	D3D12_SHADER_RESOURCE_VIEW_DESC viewDesc{};
@@ -148,7 +151,7 @@ bool Texture::create(const wchar_t* filePath, const CommandList& commandList, UI
 	viewDesc.Texture2D.MipLevels = 1;
 
 	// ディスクリプタヒープを取得
-	ID3D12DescriptorHeap* const heap = DescriptorHeap::instance().shaderHeap().Get();
+	auto* const heap = DescriptorHeap::instance().shaderHeap().Get();
 
 	UINT increment = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
 	auto cpuHandle = heap->GetCPUDescriptorHandleForHeapStart();

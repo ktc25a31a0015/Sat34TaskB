@@ -32,7 +32,7 @@ bool DepthBuffer::create(const Window& window) noexcept {
 	clearValue.DepthStencil.Depth = 1.f;
 	clearValue.DepthStencil.Stencil = 0;
 
-	ID3D12Device* const device = Device::instance().get().Get();
+	auto* const device = Device::instance().get().Get();
 
 	const auto res = device->CreateCommittedResource(
 		&heapProps,

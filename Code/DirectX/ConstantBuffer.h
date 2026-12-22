@@ -15,7 +15,7 @@ private:
 	D3D12_GPU_DESCRIPTOR_HANDLE _gpuHandle{};
 
 public:
-	bool create(UINT bufferSize, UINT descriptorIndex) noexcept;
+	bool create(UINT bufferSize, UINT slotIndex) noexcept;
 
 	ComPtr<ID3D12Resource> constantBuffer() const noexcept;
 

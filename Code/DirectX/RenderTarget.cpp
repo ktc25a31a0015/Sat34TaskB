@@ -17,6 +17,10 @@ bool RenderTarget::createBackBuffer(const SwapChain& swapChain) noexcept {
 
 	_renderTargets.resize(desc.BufferCount);
 
+	// デバイスを取得
+	auto* const device = Device::instance().get().Get();
+
+	// レンダーターゲット用のハンドルを取得
 	auto handle = DescriptorHeap::instance().rtvHeap()->GetCPUDescriptorHandleForHeapStart();
 
 	// バックバッファの作成
@@ -29,10 +33,10 @@ bool RenderTarget::createBackBuffer(const SwapChain& swapChain) noexcept {
 		}
 
 		// レンダーターゲットビューを作成してディスクリプタヒープのハンドルと関連付ける
-		Device::instance().get()->CreateRenderTargetView(_renderTargets[i].Get(), nullptr, handle);
+		device->CreateRenderTargetView(_renderTargets[i].Get(), nullptr, handle);
 
 		// 次のハンドルへ
-		handle.ptr += Device::instance().get()->GetDescriptorHandleIncrementSize(heapType);
+		handle.ptr += device->GetDescriptorHandleIncrementSize(heapType);
 	}
 
 	return true;

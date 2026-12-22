@@ -19,7 +19,7 @@
 #include "Draw/Polygon/TrianglePolygon.h"
 #include "Draw/Texture.h"
 #include "Object/Camera.h"
-#include "Object/Object.h"
+#include "Object/GameObject.h"
 
 #include <cassert>
 
@@ -40,7 +40,6 @@ private:
 	SwapChain		 _swapChainInstance{};
 	RenderTarget	 _renderTargetInstance{};
 	CommandAllocator _commandAllocatorInstance[2]{};
-	CommandList		 _commandListInstance{};
 
 	Fence  _fenceInstance{};
 	UINT64 _frameFenceValue[2]{};
@@ -53,18 +52,13 @@ private:
 	DepthBuffer _depthBufferInstance{};
 
 	TrianglePolygon _trianglePolyInstance{};
-	Object _triangleObjInstance{};
-	ConstantBuffer _triangleConstantBufferInstance{};
+	GameObject _triangleObjInstance{};
 
 	QuadPolygon _quadPolyInstance{};
-	Object _quadObjInstance{};
-	ConstantBuffer _quadConstantBufferInstance{};
+	GameObject _quadObjInstance{};
 
 	Camera _cameraInstance{};
 	ConstantBuffer _cameraConstantBufferInstance{};
-
-	Texture _texInstance{};
-	Texture _secondTexInstance{};
 
 public:
 	bool initialize(HINSTANCE instance) noexcept {
@@ -123,7 +117,7 @@ public:
 			return false;
 		}
 
-		if (!_commandListInstance.create(_commandAllocatorInstance[0])) {
+		if (!CommandList::instance().create(_commandAllocatorInstance[0])) {
 			assert(false && "コマンドリストの作成に失敗しました。");
 
 			return false;
@@ -140,14 +134,13 @@ public:
 
 			return false;
 		}
-		_triangleObjInstance.initialize({ 0.2f, 0.f, -0.1f }, { 1, 1, 1, 1 });
 
 		if (!_quadPolyInstance.create()) {
 			assert(false && "四角形ポリゴンの作成に失敗しました。");
 
 			return false;
 		}
-		_quadObjInstance.initialize({ -0.2f, 0.f, 0.1f }, { 1, 1, 1, 1 });
+		
 
 		if (!_rootSignatureInstance.create()) {
 			assert(false && "ルートシグネチャの作成に失敗しました。");
@@ -185,49 +178,34 @@ public:
 			return false;
 		}
 
-		// 三角形ポリゴン用コンスタントバッファの生成
-		// 三角形ポリゴン用はディスクリプタヒープの２番目に生成
-		if (!_triangleConstantBufferInstance.create(sizeof(PolygonBase::ConstBufferData), 1)) {
-			assert(false && "三角形ポリゴン用コンスタントバッファの生成に失敗しました");
+		// テクスチャの読み込み用にコマンドリストをリセット
+		_commandAllocatorInstance[0].reset();
+		CommandList::instance().reset(_commandAllocatorInstance[0]);
+
+		// １つめのゲームオブジェクトの作成
+		if (!_triangleObjInstance.create(1, { 0.2f, 0.f, -0.1f }, { 1, 1, 1, 1 }, L"second.png")) {
+			assert(false && "１つめのゲームオブジェクトの作成に失敗しました。");
 
 			return false;
 		}
 
-		// 四角形ポリゴン用コンスタントバッファの生成
-		// 四角形ポリゴン用はディスクリプタヒープの３番目に生成
-		if (!_quadConstantBufferInstance.create(sizeof(PolygonBase::ConstBufferData), 2)) {
+		// ２つめのゲームオブジェクトの作成
+		if (!_quadObjInstance.create(3, { -0.2f, 0.f, 0.1f }, { 1, 1, 1, 1 }, L"texture.png")) {
 			assert(false && "四角形ポリゴン用コンスタントバッファの生成に失敗しました");
 
 			return false;
 		}
-		
-		/* テクスチャのアップロード */
-		_commandAllocatorInstance[0].reset();
-		_commandListInstance.reset(_commandAllocatorInstance[0]);
 
-		// テクスチャ用アップロードバッファの生成
-		// テクスチャ用はディスクリプタヒープの４番目に作成
-		if (!_texInstance.create(L"texture.png", _commandListInstance, 3)) {
-			assert(false && "テクスチャの作成に失敗しました。");
-
-			return false;
-		}
-
-		if (!_secondTexInstance.create(L"second.png", _commandListInstance, 4)) {
-			assert(false && "２つ目のテクスチャの作成に失敗しました");
-
-			return false;
-		}
-
-		HRESULT hr = _commandListInstance.get()->Close();
+		auto hr = CommandList::instance().get()->Close();
 		if (FAILED(hr)) {
 			assert(false && "コマンドリストのクローズに失敗しました。");
 
 			return false;
 		}
 
+		
 		// GPU へコマンドリストを送信
-		ID3D12CommandList* commandLists[] = { _commandListInstance.get().Get() };
+		ID3D12CommandList* commandLists[] = { CommandList::instance().get().Get() };
 		_commandQueueInstance.get()->ExecuteCommandLists(_countof(commandLists), commandLists);
 
 		// テクスチャのアップロード完了を待つ
@@ -246,6 +224,8 @@ public:
 	}
 
 	void loop() noexcept {
+		auto* const commandList = CommandList::instance().get().Get();
+
 		while (_windowInsntance.messageLoop()) {
 			// カメラの更新
 			_cameraInstance.update();
@@ -263,26 +243,26 @@ public:
 
 			// リセット
 			_commandAllocatorInstance[backBufferIndex].reset();
-			_commandListInstance.reset(_commandAllocatorInstance[backBufferIndex]);
+			CommandList::instance().reset(_commandAllocatorInstance[backBufferIndex]);
 
 			// リソースバリアでレンダーターゲットを Present から RenderTarget へ変更
 			auto pToRT = resourceBarrier(_renderTargetInstance.get(backBufferIndex).Get(), D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
-			_commandListInstance.get()->ResourceBarrier(1, &pToRT);
+			commandList->ResourceBarrier(1, &pToRT);
 
 			// レンダーターゲットの設定
 			D3D12_CPU_DESCRIPTOR_HANDLE handles[] = { _renderTargetInstance.getDescriptorHandle(backBufferIndex) };
 			// デプスバッファのハンドルも設定
 			D3D12_CPU_DESCRIPTOR_HANDLE depthHandle = _depthBufferInstance.getCpuDescriptorHandle();
-			_commandListInstance.get()->OMSetRenderTargets(1, handles, false, &depthHandle);
+			commandList->OMSetRenderTargets(1, handles, false, &depthHandle);
 
 			// レンダーターゲットのクリア
 			const float clearColor[] = { 0.2f, 0.2f, 0.2f, 1.f };
-			_commandListInstance.get()->ClearRenderTargetView(handles[0], clearColor, 0, nullptr);
+			commandList->ClearRenderTargetView(handles[0], clearColor, 0, nullptr);
 			// デプスバッファのクリア
-			_commandListInstance.get()->ClearDepthStencilView(depthHandle, D3D12_CLEAR_FLAG_DEPTH, 1.f, 0, 0, nullptr);
+			commandList->ClearDepthStencilView(depthHandle, D3D12_CLEAR_FLAG_DEPTH, 1.f, 0, 0, nullptr);
 
 			// ルートシグネチャ
-			_commandListInstance.get()->SetGraphicsRootSignature(_rootSignatureInstance.get().Get());
+			commandList->SetGraphicsRootSignature(_rootSignatureInstance.get().Get());
 
 			// ビューポート
 			const auto [w, h] = _windowInsntance.size();
@@ -293,7 +273,7 @@ public:
 			viewport.Height		= static_cast<float>(h);
 			viewport.MinDepth	= 0.f;
 			viewport.MaxDepth	= 1.f;
-			_commandListInstance.get()->RSSetViewports(1, &viewport);
+			commandList->RSSetViewports(1, &viewport);
 
 			// シザー矩形
 			D3D12_RECT scissorRect{};
@@ -301,11 +281,11 @@ public:
 			scissorRect.top		= 0;
 			scissorRect.right	= w;
 			scissorRect.bottom	= h;
-			_commandListInstance.get()->RSSetScissorRects(1, &scissorRect);
+			commandList->RSSetScissorRects(1, &scissorRect);
 
 			// コンスタントバッファ用ディスクリプタヒープの設定
 			ID3D12DescriptorHeap* p[] = { DescriptorHeap::instance().shaderHeap().Get() };
-			_commandListInstance.get()->SetDescriptorHeaps(1, p);
+			commandList->SetDescriptorHeaps(1, p);
 
 			// カメラのコンスタントバッファへデータ転送
 			Camera::ConstBufferData cameraData{
@@ -316,55 +296,34 @@ public:
 			_cameraConstantBufferInstance.constantBuffer()->Map(0, nullptr, reinterpret_cast<void**>(&pCameraData));
 			memcpy_s(pCameraData, sizeof(cameraData), &cameraData, sizeof(cameraData));
 			_cameraConstantBufferInstance.constantBuffer()->Unmap(0, nullptr);
-			_commandListInstance.get()->SetGraphicsRootDescriptorTable(0, _cameraConstantBufferInstance.getGpuDescriptorHandle());
+			commandList->SetGraphicsRootDescriptorTable(0, _cameraConstantBufferInstance.getGpuDescriptorHandle());
 
 			// パイプランステートの設定
-			_commandListInstance.get()->SetPipelineState(_pipelineStateObjctInstance.get().Get());
-
-			_commandListInstance.get()->SetGraphicsRootDescriptorTable(2, _texInstance.getGpuHandle());
+			commandList->SetPipelineState(_pipelineStateObjctInstance.get().Get());
 
 			{
-				// 四角形ポリゴンのコンスタントバッファへデータ転送
-				PolygonBase::ConstBufferData quadData{
-					DirectX::XMMatrixTranspose(_quadObjInstance.world()),
-					_quadObjInstance.color()
-				};
-				UINT8* pQuadData{};
-				_quadConstantBufferInstance.constantBuffer()->Map(0, nullptr, reinterpret_cast<void**>(&pQuadData));
-				memcpy_s(pQuadData, sizeof(quadData), &quadData, sizeof(quadData));
-				_quadConstantBufferInstance.constantBuffer()->Unmap(0, nullptr);
-				_commandListInstance.get()->SetGraphicsRootDescriptorTable(1, _quadConstantBufferInstance.getGpuDescriptorHandle());
+				_quadObjInstance.draw();
 
 				// 四角形ポリゴンの描画
-				_quadPolyInstance.draw(_commandListInstance);
+				_quadPolyInstance.draw();
 			}
-
-			_commandListInstance.get()->SetGraphicsRootDescriptorTable(2, _secondTexInstance.getGpuHandle());
 
 			{
-				// 三角形ポリゴンのコンスタントバッファへデータ転送
-				PolygonBase::ConstBufferData triangleData{
-					DirectX::XMMatrixTranspose(_triangleObjInstance.world()),
-					_triangleObjInstance.color() };
-				UINT8* pTriangleData{};
-				_triangleConstantBufferInstance.constantBuffer()->Map(0, nullptr, reinterpret_cast<void**>(&pTriangleData));
-				memcpy_s(pTriangleData, sizeof(triangleData), &triangleData, sizeof(triangleData));
-				_triangleConstantBufferInstance.constantBuffer()->Unmap(0, nullptr);
-				_commandListInstance.get()->SetGraphicsRootDescriptorTable(1, _triangleConstantBufferInstance.getGpuDescriptorHandle());
+				_triangleObjInstance.draw();
 
 				// 三角形ポリゴンの描画
-				_trianglePolyInstance.draw(_commandListInstance);
+				_trianglePolyInstance.draw();
 			}
-
+			
 			// リソースバリアでレンダーターゲットを RenderTarget から Present へ変更
 			auto rtToP = resourceBarrier(_renderTargetInstance.get(backBufferIndex).Get(), D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);
-			_commandListInstance.get()->ResourceBarrier(1, &rtToP);
+			commandList->ResourceBarrier(1, &rtToP);
 
 			// コマンドリストをクローズ
-			_commandListInstance.get()->Close();
+			commandList->Close();
 
 			// コマンドキューにコマンドリストを送信
-			ID3D12CommandList* ppCommandLists[] = { _commandListInstance.get().Get() };
+			ID3D12CommandList* ppCommandLists[] = { commandList };
 			_commandQueueInstance.get()->ExecuteCommandLists(_countof(ppCommandLists), ppCommandLists);
 
 			// プレゼント

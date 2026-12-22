@@ -146,16 +146,18 @@ bool PolygonBase::create() noexcept {
 	return true;
 }
 
-void PolygonBase::draw(const CommandList& commandList) noexcept {
+void PolygonBase::draw() noexcept {
+	auto* const commandList = CommandList::instance().get().Get();
+
 	// 頂点バッファの設定
-	commandList.get()->IASetVertexBuffers(0, 1, &_vertexBufferView);
+	commandList->IASetVertexBuffers(0, 1, &_vertexBufferView);
 
 	// インデックスバッファの設定
-	commandList.get()->IASetIndexBuffer(&_indexBufferView);
+	commandList->IASetIndexBuffer(&_indexBufferView);
 
 	// プリミティブ形状の設定
-	commandList.get()->IASetPrimitiveTopology(_topology);
+	commandList->IASetPrimitiveTopology(_topology);
 
 	// 描画コマンド
-	commandList.get()->DrawIndexedInstanced(_vertexCount, 1, 0, 0, 0);
+	commandList->DrawIndexedInstanced(_vertexCount, 1, 0, 0, 0);
 }

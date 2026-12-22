@@ -8,8 +8,6 @@
 #include <wrl/client.h>
 using Microsoft::WRL::ComPtr;
 
-class CommandList;
-
 class PolygonBase {
 public:
 	struct ConstBufferData {
@@ -43,7 +41,7 @@ protected:
 public:
 	bool create() noexcept;
 	
-	void draw(const CommandList& commandList) noexcept;
+	void draw() noexcept;
 
 private:
 	bool createVertexBuffer() noexcept;
