@@ -2,18 +2,22 @@
 
 #include <cassert>
 
+namespace {
+	const std::wstring folderPath = L"Assets/Textures/";
+}
+
 bool TextureManager::createAll(UINT startSlotIndex, std::initializer_list<std::wstring> filePaths) {
 	_textureMap.clear();
 
-	for (std::wstring path : filePaths) {
+	for (auto& filePath : filePaths) {
 		Texture texture{};
-		if (!texture.create(path.data(), startSlotIndex + _textureCount)) {
+		if (!texture.create(std::wstring(folderPath + filePath).data(), startSlotIndex + _textureCount)) {
 			assert(false && "テクスチャの生成に失敗しました");
 
 			return false;
 		}
 
-		_textureMap.insert({ path, texture });
+		_textureMap.insert({ filePath, texture });
 
 		_textureCount++;
 	}

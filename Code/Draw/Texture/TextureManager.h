@@ -4,10 +4,10 @@
 #include "Texture.h"
 
 #include <d3d12.h>
+#include <initializer_list>
 #include <memory>
 #include <string>
 #include <unordered_map>
-#include <initializer_list>
 
 class TextureManager final : public Singleton<TextureManager> {
 	friend class Singleton<TextureManager>;

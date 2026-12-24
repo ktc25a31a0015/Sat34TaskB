@@ -8,12 +8,11 @@ bool Shader::create() {
 	ComPtr<ID3DBlob> error = nullptr; // コンパイル成功時は nullptr のまま
 
 	// シェーダーファイルのパス
-	const std::string filePath	= "Asset/shader.hlsl";
-	const std::wstring temp		= std::wstring(filePath.begin(), filePath.end());
+	const wchar_t* filePath = L"Assets/shader.hlsl";
 
 	// 頂点シェーダーのコンパイル
 	auto res = D3DCompileFromFile(
-		temp.data(),									 // ソースファイル
+		filePath,										 // ソースファイル
 		nullptr,										 // マクロ定義
 		nullptr,										 // インクルードハンドラ
 		"vs",											 // エントリーポイント
@@ -30,7 +29,7 @@ bool Shader::create() {
 
 	// ピクセルシェーダーのコンパイル
 	res = D3DCompileFromFile(
-		temp.data(),
+		filePath,
 		nullptr,
 		nullptr,
 		"ps",
