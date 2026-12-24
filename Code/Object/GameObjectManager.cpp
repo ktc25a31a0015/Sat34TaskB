@@ -1,6 +1,7 @@
 #include "GameObjectManager.h"
 
 #include "../Draw/Polygon/PolygonBase.h"
+#include "../Draw/Texture/TextureManager.h"
 
 #include <cassert>
 #include <algorithm>
@@ -100,11 +101,11 @@ void GameObjectManager::update() {
 	}
 }
 
-void GameObjectManager::addObj(PolygonShapeType shapeType, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, const wchar_t* filePath) {
+void GameObjectManager::addObj(PolygonShapeType shapeType, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, std::wstring filePath) {
 	if (!isValid()) return;
 
 	GameObject obj{};
-	if (!obj.create(_startSlotIndex + _objCount * 2, pos, color, filePath)) {
+	if (!obj.create(_startSlotIndex + _objCount, pos, color, TextureManager::instance().getTexture(filePath)->getGpuHandle())) {
 		assert(false && _objCount + 1 && " 個めのオブジェの作成に失敗しました");
 
 		return;

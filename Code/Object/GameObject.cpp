@@ -5,7 +5,7 @@
 
 #include <cmath>
 
-bool GameObject::create(const UINT slotIndex, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, const wchar_t* filePath) noexcept {
+bool GameObject::create(const UINT slotIndex, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, D3D12_GPU_DESCRIPTOR_HANDLE texGpuHandle) noexcept {
 	_slotIndex = slotIndex;
 
 	if (!_bufferInstance.create(sizeof(PolygonBase::ConstBufferData), _slotIndex)) {
@@ -17,15 +17,9 @@ bool GameObject::create(const UINT slotIndex, DirectX::XMFLOAT3 pos, DirectX::XM
 	_world = DirectX::XMMatrixTranslation(pos.x, pos.y, pos.z);
 	_color = color;
 
-	_hasTexture = filePath;
-	if (!_hasTexture) return true;
+	_texGpuHandle = texGpuHandle;
 
-	// テクスチャはコンスタントバッファの１つ後のスロット
-	if (_texInstance.create(filePath, _slotIndex + 1)) return true;
-
-	assert(false && "ゲームオブジェクトのテクスチャの生成に失敗しました");
-
-	return false;
+	return true;
 }
 
 void GameObject::draw() noexcept {
@@ -44,10 +38,7 @@ void GameObject::draw() noexcept {
 	_bufferInstance.constantBuffer()->Unmap(0, nullptr);
 	commandList->SetGraphicsRootDescriptorTable(1, _bufferInstance.getGpuDescriptorHandle());
 
-	// テクスチャがあれば適用
-	if (!_hasTexture) return;
-	
-	commandList->SetGraphicsRootDescriptorTable(2, _texInstance.getGpuHandle());
+	commandList->SetGraphicsRootDescriptorTable(2, _texGpuHandle);
 }
 
 void GameObject::update() noexcept {

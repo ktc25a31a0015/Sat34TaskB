@@ -7,6 +7,7 @@
 #include "./GameObject.h"
 #include "../Object/Camera.h"
 
+#include <string>
 #include <vector>
 
 enum PolygonShapeType { Triangle, Quad };
@@ -53,7 +54,7 @@ public:
 	// すべてのオブジェのアップデート関数を呼び出す
 	void update();
 
-	void addObj(PolygonShapeType shapeType, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, const wchar_t* filePath);
+	void addObj(PolygonShapeType shapeType, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, std::wstring filePath);
 
 private:
 	bool isValid();

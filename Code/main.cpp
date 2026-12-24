@@ -14,10 +14,11 @@
 #include "DirectX/RootSignature.h"
 #include "DirectX/Shader.h"
 #include "DirectX/SwapChain.h"
-#include "Draw/Texture.h"
+#include "Draw/Texture/Texture.h"
 #include "Object/Camera.h"
 #include "Object/GameObject.h"
 #include "Object/GameObjectManager.h"
+#include "Draw/Texture/TextureManager.h"
 
 #include <cassert>
 
@@ -89,7 +90,7 @@ public:
 		}
 
 		// 使用する全てのディスクリプタヒープの集約
-		if (!DescriptorHeap::instance().create(_swapChainInstance.getDesc().BufferCount, 1, 11)) {
+		if (!DescriptorHeap::instance().create(_swapChainInstance.getDesc().BufferCount, 1, 8)) {
 			assert(false && "ディスクリプタヒープの作成に失敗しました。");
 
 			return false;
@@ -162,34 +163,18 @@ public:
 			return false;
 		}
 
-		// ゲームオブジェの管理クラスのインスタンスを取得
-		auto& gameObjMgr = GameObjectManager::instance();
-
-		// ゲームオブジェの管理クラスを初期化
-		if (!gameObjMgr.initialize(1)) {
-			assert(false && "GameObjectManager の初期化に失敗しました");
-
-			return false;
-		}
+		auto& texMgr = TextureManager::instance();
 
 		// テクスチャの読み込み用にコマンドリストをリセット
 		_commandAllocatorInstance[0].reset();
 		CommandList::instance().reset(_commandAllocatorInstance[0]);
 
-		// １つめのゲームオブジェクトの作成
-		gameObjMgr.addObj(PolygonShapeType::Triangle, { 0.2f, 0.f, -0.2f }, { 1, 1, 1, 0.5f }, L"second.png");
+		// 全てのテクスチャの生成
+		if (!texMgr.createAll(1, { L"texture.png", L"second.png" })) {
+			assert(false && "いずれかのテクスチャの読み込みに失敗しました");
 
-		// ２つめのゲームオブジェクトの作成
-		gameObjMgr.addObj(PolygonShapeType::Quad, { -0.2f, 0.f, 0.8f }, { 1, 1, 1, 1 }, L"texture.png");
-
-		// ３つめのゲームオブジェクトの作成
-		gameObjMgr.addObj(PolygonShapeType::Quad, { -0.5f, 0.f, 0.3f }, { 1, 1, 1, 1 }, L"texture.png");
-
-		// ４つめのゲームオブジェクトの作成
-		gameObjMgr.addObj(PolygonShapeType::Triangle, { 0.0f, 0.5f, -0.3f }, { 0.5f, 1, 1, 1 }, L"texture.png");
-
-		// ５つめのゲームオブジェクトの作成
-		gameObjMgr.addObj(PolygonShapeType::Quad, { -0.2f, 0.0f, -0.1f }, { 0.5f, 1, 1, 0.3f }, L"second.png");
+			return false;
+		}
 
 		// コマンドリストを閉鎖
 		auto hr = CommandList::instance().get()->Close();
@@ -214,6 +199,32 @@ public:
 		}
 
 		_fenceInstance.wait(uploadFenceValue);
+
+		/* ゲームオブジェクトの作成 */
+		// ゲームオブジェの管理クラスのインスタンスを取得
+		auto& gameObjMgr = GameObjectManager::instance();
+
+		// ゲームオブジェの管理クラスを初期化
+		if (!gameObjMgr.initialize(1 + texMgr.getTexCount())) {
+			assert(false && "GameObjectManager の初期化に失敗しました");
+
+			return false;
+		}
+
+		// １つめのゲームオブジェクトの作成
+		gameObjMgr.addObj(PolygonShapeType::Triangle, { 0.2f, 0.f, -0.2f }, { 1, 1, 1, 0.5f }, L"second.png");
+
+		// ２つめのゲームオブジェクトの作成
+		gameObjMgr.addObj(PolygonShapeType::Quad, { -0.2f, 0.f, 0.8f }, { 1, 1, 1, 1 }, L"texture.png");
+
+		// ３つめのゲームオブジェクトの作成
+		gameObjMgr.addObj(PolygonShapeType::Quad, { -0.5f, 0.f, 0.3f }, { 1, 1, 1, 1 }, L"texture.png");
+
+		// ４つめのゲームオブジェクトの作成
+		gameObjMgr.addObj(PolygonShapeType::Triangle, { 0.0f, 0.5f, -0.3f }, { 0.5f, 1, 1, 1 }, L"texture.png");
+
+		// ５つめのゲームオブジェクトの作成
+		gameObjMgr.addObj(PolygonShapeType::Quad, { -0.2f, 0.0f, -0.1f }, { 0.5f, 1, 1, 0.3f }, L"second.png");
 
 		return true;
 	}

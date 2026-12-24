@@ -33,6 +33,4 @@ public:
 	DirectX::XMMATRIX XM_CALLCONV viewMatrix() const noexcept;
 
 	DirectX::XMMATRIX XM_CALLCONV projection() const noexcept;
-
-	float angle() const noexcept { return _angle; };
 };

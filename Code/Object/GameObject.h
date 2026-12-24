@@ -1,7 +1,6 @@
 #pragma once
 
 #include "../DirectX/ConstantBuffer.h"
-#include "../Draw/Texture.h"
 
 #include <concepts>
 #include <DirectXMath.h>
@@ -30,15 +29,10 @@ private:
 
 	ConstantBuffer _bufferInstance{};
 
-	Texture _texInstance{};
-	bool _hasTexture = false;
+	D3D12_GPU_DESCRIPTOR_HANDLE _texGpuHandle{};
 
 public:
-	/**
-	 * @brief ゲームオブジェクトを生成する
-	 * @param filePath : テクスチャの相対パス（テクスチャ無しなら nullptr ）
-	 */
-	bool create(UINT slotIndex, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, const wchar_t* filePath = nullptr) noexcept;
+	bool create(UINT slotIndex, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, D3D12_GPU_DESCRIPTOR_HANDLE texGpuHandle) noexcept;
 
 	// オブジェの描画
 	void draw() noexcept;

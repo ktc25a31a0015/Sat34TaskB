@@ -1,8 +1,8 @@
 #include "Texture.h"
 
-#include "../DirectX/CommandList.h"
-#include "../DirectX/DescriptorHeap.h"
-#include "../DirectX/Device.h"
+#include "../../DirectX/CommandList.h"
+#include "../../DirectX/DescriptorHeap.h"
+#include "../../DirectX/Device.h"
 #include "DirectXTex.h"
 
 #include <cassert>

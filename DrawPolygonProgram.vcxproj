@@ -41,7 +41,8 @@
     <ClCompile Include="Code\Draw\Polygon\PolygonBase.cpp" />
     <ClCompile Include="Code\Draw\Polygon\QuadPolygon.cpp" />
     <ClCompile Include="Code\Draw\Polygon\TrianglePolygon.cpp" />
-    <ClCompile Include="Code\Draw\Texture.cpp" />
+    <ClCompile Include="Code\Draw\Texture\Texture.cpp" />
+    <ClCompile Include="Code\Draw\Texture\TextureManager.cpp" />
     <ClCompile Include="Code\main.cpp" />
     <ClCompile Include="Code\Object\Camera.cpp" />
     <ClCompile Include="Code\Object\GameObject.cpp" />
@@ -67,7 +68,8 @@
     <ClInclude Include="Code\Draw\Polygon\PolygonBase.h" />
     <ClInclude Include="Code\Draw\Polygon\QuadPolygon.h" />
     <ClInclude Include="Code\Draw\Polygon\TrianglePolygon.h" />
-    <ClInclude Include="Code\Draw\Texture.h" />
+    <ClInclude Include="Code\Draw\Texture\Texture.h" />
+    <ClInclude Include="Code\Draw\Texture\TextureManager.h" />
     <ClInclude Include="Code\Object\Camera.h" />
     <ClInclude Include="Code\Object\GameObject.h" />
     <ClInclude Include="Code\Object\GameObjectManager.h" />
