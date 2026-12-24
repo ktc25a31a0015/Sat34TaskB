@@ -54,7 +54,7 @@ public:
 	// すべてのオブジェのアップデート関数を呼び出す
 	void update();
 
-	void addObj(PolygonShapeType shapeType, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, std::wstring filePath);
+	void addObj(PolygonShapeType shapeType, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, std::wstring filePath = L"default.png");
 
 private:
 	bool isValid();

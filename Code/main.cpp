@@ -90,7 +90,7 @@ public:
 		}
 
 		// 使用する全てのディスクリプタヒープの集約
-		if (!DescriptorHeap::instance().create(_swapChainInstance.getDesc().BufferCount, 1, 8)) {
+		if (!DescriptorHeap::instance().create(_swapChainInstance.getDesc().BufferCount, 1, 9)) {
 			assert(false && "ディスクリプタヒープの作成に失敗しました。");
 
 			return false;
@@ -114,7 +114,8 @@ public:
 			return false;
 		}
 
-		if (!CommandList::instance().create(_commandAllocatorInstance[0])) {
+		auto& commandList = CommandList::instance();
+		if (!commandList.create(_commandAllocatorInstance[0])) {
 			assert(false && "コマンドリストの作成に失敗しました。");
 
 			return false;
@@ -167,17 +168,17 @@ public:
 
 		// テクスチャの読み込み用にコマンドリストをリセット
 		_commandAllocatorInstance[0].reset();
-		CommandList::instance().reset(_commandAllocatorInstance[0]);
+		commandList.reset(_commandAllocatorInstance[0]);
 
 		// 全てのテクスチャの生成
-		if (!texMgr.createAll(1, { L"texture.png", L"second.png" })) {
+		if (!texMgr.createAll(1, { L"default.png", L"texture.png", L"second.png"})) {
 			assert(false && "いずれかのテクスチャの読み込みに失敗しました");
 
 			return false;
 		}
 
 		// コマンドリストを閉鎖
-		auto hr = CommandList::instance().get()->Close();
+		auto hr = commandList.get()->Close();
 		if (FAILED(hr)) {
 			assert(false && "コマンドリストのクローズに失敗しました。");
 
@@ -185,7 +186,7 @@ public:
 		}
 		
 		// GPU へコマンドリストを送信
-		ID3D12CommandList* commandLists[] = { CommandList::instance().get().Get() };
+		ID3D12CommandList* commandLists[] = { commandList.get().Get() };
 		_commandQueueInstance.get()->ExecuteCommandLists(_countof(commandLists), commandLists);
 
 		// テクスチャのアップロード完了を待つ
@@ -218,7 +219,7 @@ public:
 		gameObjMgr.addObj(PolygonShapeType::Quad, { -0.2f, 0.f, 0.8f }, { 1, 1, 1, 1 }, L"texture.png");
 
 		// ３つめのゲームオブジェクトの作成
-		gameObjMgr.addObj(PolygonShapeType::Quad, { -0.5f, 0.f, 0.3f }, { 1, 1, 1, 1 }, L"texture.png");
+		gameObjMgr.addObj(PolygonShapeType::Quad, { -0.5f, 0.f, 0.3f }, { 1, 1, 1, 1 });
 
 		// ４つめのゲームオブジェクトの作成
 		gameObjMgr.addObj(PolygonShapeType::Triangle, { 0.0f, 0.5f, -0.3f }, { 0.5f, 1, 1, 1 }, L"texture.png");
