@@ -105,7 +105,7 @@ void GameObjectManager::addObj(PolygonShapeType shapeType, DirectX::XMFLOAT3 pos
 	if (!isValid()) return;
 
 	GameObject obj{};
-	if (!obj.create(_startSlotIndex + _objCount, pos, color, TextureManager::instance().getTexture(filePath)->getGpuHandle())) {
+	if (!obj.create(_startSlotIndex + _objCount, pos, color, TextureManager::instance().getTexture(filePath).getGpuHandle())) {
 		assert(false && _objCount + 1 && " 個めのオブジェの作成に失敗しました");
 
 		return;

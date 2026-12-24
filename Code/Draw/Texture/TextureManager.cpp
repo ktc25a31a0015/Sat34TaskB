@@ -25,12 +25,12 @@ bool TextureManager::createAll(UINT startSlotIndex, std::initializer_list<std::w
 	return true;
 }
 
-Texture* TextureManager::getTexture(std::wstring filePath) {
+const Texture& TextureManager::getTexture(std::wstring filePath) {
 	if (!_textureMap.contains(filePath)) {
 		assert(false && "テクスチャの取得に失敗しました");
 
-		return nullptr;
+		return {};
 	}
 
-	return &_textureMap[filePath];
+	return _textureMap[filePath];
 }

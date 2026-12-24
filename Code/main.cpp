@@ -15,10 +15,10 @@
 #include "DirectX/Shader.h"
 #include "DirectX/SwapChain.h"
 #include "Draw/Texture/Texture.h"
+#include "Draw/Texture/TextureManager.h"
 #include "Object/Camera.h"
 #include "Object/GameObject.h"
 #include "Object/GameObjectManager.h"
-#include "Draw/Texture/TextureManager.h"
 
 #include <cassert>
 

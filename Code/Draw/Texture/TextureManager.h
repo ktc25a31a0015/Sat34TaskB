@@ -24,7 +24,7 @@ private:
 public:
 	bool createAll(UINT startSlotIndex, std::initializer_list<std::wstring> filePaths);
 
-	Texture* getTexture(std::wstring filePath);
+	const Texture& getTexture(std::wstring filePath);
 
 	UINT getTexCount() const noexcept { return _textureCount; };
 };
