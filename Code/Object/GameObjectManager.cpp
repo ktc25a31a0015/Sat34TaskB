@@ -48,8 +48,8 @@ bool GameObjectManager::isValid() {
 	return true;
 }
 
-bool GameObjectManager::draw(GameObjData data) {
-	data.obj.draw();
+bool GameObjectManager::draw(const GameObjData& data) {
+	data.pObj->draw();
 
 	switch (data.shapeType) {
 	case PolygonShapeType::Triangle:
@@ -74,17 +74,14 @@ bool GameObjectManager::draw(GameObjData data) {
 void GameObjectManager::drawAll() {
 	if (!isValid()) return;
 
+	// 不透明オブジェを先にすべて描画
 	for (auto& opaque : _opaqueObjs) {
 		if (!draw(opaque)) return;
 	}
 
+	// 半透明オブジェをカメラから遠い順（今回は Z + が遠くという前提）に並べ替え、描画する
 	std::sort(_transparentObjs.begin(), _transparentObjs.end(), [](const auto& a, const auto& b) {
-		DirectX::XMFLOAT4 aPos, bPos;
-
-		DirectX::XMStoreFloat4(&aPos, a.obj.world().r[3]);
-		DirectX::XMStoreFloat4(&bPos, b.obj.world().r[3]);
-
-		return aPos.z > bPos.z;
+		return a.pObj->getPosition().z > b.pObj->getPosition().z;
 	});
 	for (auto& transparent : _transparentObjs) {
 		if (!draw(transparent)) return;
@@ -93,32 +90,30 @@ void GameObjectManager::drawAll() {
 
 void GameObjectManager::update() {
 	for (auto& opaque : _opaqueObjs) {
-		opaque.obj.update();
+		opaque.pObj->update();
 	}
 
 	for (auto& transparent : _transparentObjs) {
-		transparent.obj.update();
+		transparent.pObj->update();
 	}
 }
 
 void GameObjectManager::addObj(PolygonShapeType shapeType, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, std::wstring filePath) {
-	if (!isValid()) return;
+	if (!isValid()) return;	
 
-	GameObject obj{};
-	if (!obj.create(_startSlotIndex + _objCount, pos, color, TextureManager::instance().getTexture(filePath).getGpuHandle())) {
+	GameObjData data = GameObjData(shapeType);
+	if (!data.pObj->create(_startSlotIndex + _objCount, pos, color, TextureManager::instance().getTexture(filePath).getGpuHandle())) {
 		assert(false && _objCount + 1 && " 個めのオブジェの作成に失敗しました");
 
 		return;
 	}
 
-	GameObjData data = GameObjData(obj, shapeType);
-
 	// アルファ値が１かどうか
 	if (color.w >= 1.0f) {
-		_opaqueObjs.push_back(data);
+		_opaqueObjs.push_back(std::move(data));
 	}
 	else {
-		_transparentObjs.push_back(data);
+		_transparentObjs.push_back(std::move(data));
 	}
 
 	_objCount++;

@@ -9,6 +9,8 @@
 
 #include <string>
 #include <vector>
+#include <memory>
+#include <utility>
 
 enum PolygonShapeType { Triangle, Quad };
 
@@ -21,13 +23,20 @@ private:
 
 private:
 	struct GameObjData {
-		GameObject obj;
+		std::unique_ptr<GameObject> pObj;
 		PolygonShapeType shapeType;
 
-		GameObjData(GameObject obj, PolygonShapeType shapeType) {
-			this->obj = obj;
-			this->shapeType = shapeType;
-		}
+		GameObjData(PolygonShapeType shapeType)
+			: pObj(new GameObject())
+			, shapeType(shapeType) { }
+
+		// コピーを明示的に禁止する
+		GameObjData(const GameObjData&) = delete;
+		GameObjData& operator=(const GameObjData&) = delete;
+
+		// ムーブを明示的に許可する
+		GameObjData(GameObjData&&) = default;
+		GameObjData& operator=(GameObjData&&) = default;
 	};
 
 	/* ポリゴン形状のインスタンス */
@@ -51,7 +60,7 @@ public:
 
 	void drawAll();
 
-	// すべてのオブジェのアップデート関数を呼び出す
+	// すべてのオブジェの update 関数を呼び出す
 	void update();
 
 	void addObj(PolygonShapeType shapeType, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, std::wstring filePath = L"default.png");
@@ -59,5 +68,5 @@ public:
 private:
 	bool isValid();
 
-	bool draw(GameObjData data);
+	bool draw(const GameObjData& data);
 };

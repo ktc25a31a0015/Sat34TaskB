@@ -13,6 +13,14 @@ public:
 	GameObject() = default;
 	~GameObject() = default;
 
+	// コピーを明示的に禁止する
+	GameObject(const GameObject&) = delete;
+	GameObject& operator=(const GameObject&) = delete;
+
+	// ムーブを明示的に許可する
+	GameObject(GameObject&&) = default;
+	GameObject& operator=(GameObject&&) = default;
+
 public:
 	struct ConstBufferData {
 		DirectX::XMMATRIX _world{};
@@ -42,6 +50,9 @@ public:
 
 	// ワールド行列の取得
 	DirectX::XMMATRIX world() const noexcept;
+
+	// ３次元座標の取得
+	DirectX::XMFLOAT3 getPosition() const noexcept;
 
 	// カラーの取得
 	DirectX::XMFLOAT4 color() const noexcept;

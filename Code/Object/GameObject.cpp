@@ -48,6 +48,13 @@ DirectX::XMMATRIX GameObject::world() const noexcept {
 	return _world;
 }
 
+DirectX::XMFLOAT3 GameObject::getPosition() const noexcept {
+	DirectX::XMFLOAT3 position;
+	DirectX::XMStoreFloat3(&position, world().r[3]);
+
+	return position;
+}
+
 DirectX::XMFLOAT4 GameObject::color() const noexcept {
 	return _color;
 }
