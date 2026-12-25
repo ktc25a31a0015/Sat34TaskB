@@ -1,9 +1,9 @@
-#include "MoveComponent.h"
+#include "InputMoveComponent.h"
 
 #include "../../Window/Input.h"
-#include "../GameObject.h"
+#include "../GameObjects/GameObject.h"
 
-void MoveComponent::update(GameObject& owner) {
+void InputMoveComponent::update(GameObject& owner) {
 	auto& input = Input::instance();
 
 	// ˆÚ“®“ü—Í‚ðŠm”F‚·‚é

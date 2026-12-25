@@ -1,9 +1,7 @@
 #include "GameObjectManager.h"
 
 #include "../Draw/Polygon/PolygonBase.h"
-#include "../Draw/Texture/TextureManager.h"
 
-#include <cassert>
 #include <algorithm>
 
 bool GameObjectManager::initialize(const UINT startSlotIndex) {
@@ -96,31 +94,16 @@ void GameObjectManager::update() {
 	for (auto& transparent : _transparentObjs) {
 		transparent.pObj->update();
 	}
+
+	if (!_isDestroy) return;
+
+	// 全てのループを抜けてから削除に入る
+	std::erase_if(_opaqueObjs, [](const GameObjData& data) { return data.pObj->isDestroyRequested(); });
+	std::erase_if(_transparentObjs, [](const GameObjData& data) { return data.pObj->isDestroyRequested(); });
+
+	_isDestroy = false;
 }
 
 void GameObjectManager::addObj(PolygonShapeType shapeType, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, std::initializer_list<ComponentBase*> components, std::wstring filePath) {
-	if (!isValid()) return;
-
-	GameObjData data = GameObjData(shapeType);
-	if (!data.pObj->create(_startSlotIndex + _objCount, pos, color, TextureManager::instance().getTexture(filePath).getGpuHandle())) {
-		assert(false && _objCount + 1 && " 個めのオブジェの作成に失敗しました");
-
-		return;
-	}
-
-	if (components.size() > 0) {
-		for (auto& comp : components) {
-			data.pObj->addComponent(comp);
-		}
-	}
-
-	// アルファ値が１かどうか
-	if (color.w >= 1.0f) {
-		_opaqueObjs.push_back(std::move(data));
-	}
-	else {
-		_transparentObjs.push_back(std::move(data));
-	}
-
-	_objCount++;
+	addObj<GameObject>(shapeType, pos, color, components, std::move(filePath));
 }

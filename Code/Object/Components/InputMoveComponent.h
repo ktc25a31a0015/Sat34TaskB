@@ -2,7 +2,7 @@
 
 #include "ComponentBase.h"
 
-class MoveComponent : public ComponentBase {
+class InputMoveComponent : public ComponentBase {
 private:
 	const float _moveValue = 0.01f;
 

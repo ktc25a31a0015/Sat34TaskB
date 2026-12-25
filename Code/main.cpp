@@ -17,9 +17,10 @@
 #include "Draw/Texture/Texture.h"
 #include "Draw/Texture/TextureManager.h"
 #include "Object/Camera.h"
-#include "Object/Components/MoveComponent.h"
-#include "Object/GameObject.h"
+#include "Object/Components/InputMoveComponent.h"
 #include "Object/GameObjectManager.h"
+#include "Object/GameObjects/Bullet.h"
+#include "Object/GameObjects/GameObject.h"
 
 #include <cassert>
 
@@ -220,10 +221,10 @@ public:
 		gameObjMgr.addObj(PolygonShapeType::Quad, { -0.2f, 0.f, 0.8f }, { 1, 1, 1, 1 }, {}, L"texture.png");
 
 		// ３つめのゲームオブジェクトの作成
-		gameObjMgr.addObj(PolygonShapeType::Quad, { -0.5f, 0.f, 0.3f }, { 1, 1, 1, 1 }, { new MoveComponent() });
+		gameObjMgr.addObj(PolygonShapeType::Quad, { -0.5f, 0.f, 0.3f }, { 1, 1, 1, 1 }, { new InputMoveComponent() });
 
 		// ４つめのゲームオブジェクトの作成
-		gameObjMgr.addObj(PolygonShapeType::Triangle, { 0.0f, 0.5f, -0.3f }, { 0.5f, 1, 1, 1 }, {}, L"texture.png");
+		gameObjMgr.addObj<Bullet>(PolygonShapeType::Triangle, { 0.0f, 0.5f, -0.3f }, { 0.5f, 1, 1, 1 }, {}, L"texture.png");
 
 		// ５つめのゲームオブジェクトの作成
 		gameObjMgr.addObj(PolygonShapeType::Quad, { -0.2f, 0.0f, -0.1f }, { 0.5f, 1, 1, 0.3f }, {}, L"second.png");

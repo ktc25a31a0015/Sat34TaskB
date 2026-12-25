@@ -1,14 +1,13 @@
 #include "GameObject.h"
 
-#include "../Draw/Polygon/PolygonBase.h"
-#include "../DirectX/CommandList.h"
+#include "../../Draw/Polygon/PolygonBase.h"
+#include "../../DirectX/CommandList.h"
+#include "../GameObjectManager.h"
 
 #include <cmath>
 
-bool GameObject::create(const UINT slotIndex, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, D3D12_GPU_DESCRIPTOR_HANDLE texGpuHandle) noexcept {
-	_slotIndex = slotIndex;
-
-	if (!_bufferInstance.create(sizeof(PolygonBase::ConstBufferData), _slotIndex)) {
+bool GameObject::create(UINT slotIndex, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, D3D12_GPU_DESCRIPTOR_HANDLE texGpuHandle) noexcept {
+	if (!_bufferInstance.create(sizeof(PolygonBase::ConstBufferData), slotIndex)) {
 		assert(false && "ゲームオブジェクトのコンスタントバッファの生成に失敗しました");
 
 		return false;
@@ -19,6 +18,8 @@ bool GameObject::create(const UINT slotIndex, DirectX::XMFLOAT3 pos, DirectX::XM
 	_color = color;
 
 	_texGpuHandle = texGpuHandle;
+
+	onCreated();
 
 	return true;
 }
@@ -85,4 +86,10 @@ ComponentBase* GameObject::getComponent(std::type_index type) {
 	}
 
 	return nullptr;
+}
+
+void GameObject::requestDestroy() {
+	_destroyRequested = true;
+
+	GameObjectManager::instance().destroy();
 }

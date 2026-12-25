@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../DirectX/ConstantBuffer.h"
-#include "./Components/ComponentBase.h"
+#include "../../DirectX/ConstantBuffer.h"
+#include "../Components/ComponentBase.h"
 
 #include <concepts>
 #include <DirectXMath.h>
@@ -9,13 +9,10 @@
 #include <typeindex>
 #include <unordered_map>
 
-/**
- * @brief 自身のシェーダーヒープのスロットとテクスチャ用の２つのスロットを使用する
- */
-class GameObject final {
+class GameObject {
 public:
 	GameObject() = default;
-	~GameObject() = default;
+	virtual ~GameObject() = default;
 
 	// コピーを明示的に禁止する
 	GameObject(const GameObject&) = delete;
@@ -32,18 +29,16 @@ public:
 	};
 
 private:
+	D3D12_GPU_DESCRIPTOR_HANDLE _texGpuHandle{};
+
 	DirectX::XMMATRIX _world = DirectX::XMMatrixIdentity();
 	DirectX::XMFLOAT4 _color = DirectX::XMFLOAT4(1.f, 1.f, 1.f, 1.f);
 
-	float _move{}; // 移動用
-
-	UINT _slotIndex = 0;
-
 	ConstantBuffer _bufferInstance{};
 
-	D3D12_GPU_DESCRIPTOR_HANDLE _texGpuHandle{};
-
 	std::unordered_map<std::type_index, std::unique_ptr<ComponentBase>> _components{}; // コンポーネントを名前で管理するためのクラス
+
+	bool _destroyRequested = false;
 
 public:
 	bool create(UINT slotIndex, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, D3D12_GPU_DESCRIPTOR_HANDLE texGpuHandle) noexcept;
@@ -52,7 +47,7 @@ public:
 	void draw() noexcept;
 
 	// オブジェの更新
-	void update() noexcept;
+	virtual void update() noexcept;
 
 	// ワールド行列の取得
 	DirectX::XMMATRIX getWorld() const noexcept;
@@ -71,6 +66,14 @@ public:
 
 	// コンポーネントを指定して、取得する
 	ComponentBase* getComponent(std::type_index type);
+
+	bool isDestroyRequested() const noexcept { return _destroyRequested; }
+
+protected:
+	// 派生先に生成完了を知らせるためのイベント
+	virtual void onCreated() {}
+
+	void requestDestroy();
 
 private:
 	// ３次元座標でワールド行列を変更
