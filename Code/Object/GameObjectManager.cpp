@@ -98,14 +98,20 @@ void GameObjectManager::update() {
 	}
 }
 
-void GameObjectManager::addObj(PolygonShapeType shapeType, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, std::wstring filePath) {
-	if (!isValid()) return;	
+void GameObjectManager::addObj(PolygonShapeType shapeType, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, std::initializer_list<ComponentBase*> components, std::wstring filePath) {
+	if (!isValid()) return;
 
 	GameObjData data = GameObjData(shapeType);
 	if (!data.pObj->create(_startSlotIndex + _objCount, pos, color, TextureManager::instance().getTexture(filePath).getGpuHandle())) {
 		assert(false && _objCount + 1 && " 個めのオブジェの作成に失敗しました");
 
 		return;
+	}
+
+	if (components.size() > 0) {
+		for (auto& comp : components) {
+			data.pObj->addComponent(comp);
+		}
 	}
 
 	// アルファ値が１かどうか

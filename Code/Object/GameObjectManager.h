@@ -11,6 +11,7 @@
 #include <vector>
 #include <memory>
 #include <utility>
+#include <initializer_list>
 
 enum PolygonShapeType { Triangle, Quad };
 
@@ -63,7 +64,7 @@ public:
 	// すべてのオブジェの update 関数を呼び出す
 	void update();
 
-	void addObj(PolygonShapeType shapeType, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, std::wstring filePath = L"default.png");
+	void addObj(PolygonShapeType shapeType, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, std::initializer_list<ComponentBase*> components, std::wstring filePath = L"default.png");
 
 private:
 	bool isValid();

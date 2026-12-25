@@ -14,7 +14,8 @@ bool GameObject::create(const UINT slotIndex, DirectX::XMFLOAT3 pos, DirectX::XM
 		return false;
 	}
 
-	_world = DirectX::XMMatrixTranslation(pos.x, pos.y, pos.z);
+	setPosition(pos.x, pos.y, pos.z);
+
 	_color = color;
 
 	_texGpuHandle = texGpuHandle;
@@ -42,19 +43,46 @@ void GameObject::draw() noexcept {
 }
 
 void GameObject::update() noexcept {
+	// すべてのコンポーネントの update 関数を呼び出す
+	for (auto& pair : _components) {
+		pair.second->update(*this);
+	}
 }
 
-DirectX::XMMATRIX GameObject::world() const noexcept {
+DirectX::XMMATRIX GameObject::getWorld() const noexcept {
 	return _world;
 }
 
 DirectX::XMFLOAT3 GameObject::getPosition() const noexcept {
 	DirectX::XMFLOAT3 position;
-	DirectX::XMStoreFloat3(&position, world().r[3]);
+	DirectX::XMStoreFloat3(&position, getWorld().r[3]);
 
 	return position;
 }
 
+void GameObject::setPosition(float x, float y, float z) {
+	_world = DirectX::XMMatrixTranslation(x, y, z);
+}
+
+void GameObject::addPosition(float dx, float dy, float dz) {
+	DirectX::XMFLOAT3 position = getPosition();
+
+	setPosition(position.x + dx, position.y + dy, position.z + dz);
+}
+
 DirectX::XMFLOAT4 GameObject::color() const noexcept {
 	return _color;
+}
+
+void GameObject::addComponent(ComponentBase* component) {
+	_components[typeid(component)].reset(component);
+}
+
+ComponentBase* GameObject::getComponent(std::type_index type) {
+	auto it = _components.find(type);
+	if (it != _components.end()) {
+		return it->second.get();
+	}
+
+	return nullptr;
 }

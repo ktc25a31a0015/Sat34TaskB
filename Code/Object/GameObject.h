@@ -1,9 +1,13 @@
 #pragma once
 
 #include "../DirectX/ConstantBuffer.h"
+#include "./Components/ComponentBase.h"
 
 #include <concepts>
 #include <DirectXMath.h>
+#include <memory>
+#include <typeindex>
+#include <unordered_map>
 
 /**
  * @brief 自身のシェーダーヒープのスロットとテクスチャ用の２つのスロットを使用する
@@ -39,6 +43,8 @@ private:
 
 	D3D12_GPU_DESCRIPTOR_HANDLE _texGpuHandle{};
 
+	std::unordered_map<std::type_index, std::unique_ptr<ComponentBase>> _components{}; // コンポーネントを名前で管理するためのクラス
+
 public:
 	bool create(UINT slotIndex, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, D3D12_GPU_DESCRIPTOR_HANDLE texGpuHandle) noexcept;
 
@@ -49,11 +55,24 @@ public:
 	void update() noexcept;
 
 	// ワールド行列の取得
-	DirectX::XMMATRIX world() const noexcept;
+	DirectX::XMMATRIX getWorld() const noexcept;
 
 	// ３次元座標の取得
 	DirectX::XMFLOAT3 getPosition() const noexcept;
 
+	// ３次元座標で指定した座標を足し合わせる
+	void addPosition(float dx, float dy, float dz);
+
 	// カラーの取得
 	DirectX::XMFLOAT4 color() const noexcept;
+
+	// コンポーネントを指定して、オブジェに登録する
+	void addComponent(ComponentBase* component);
+
+	// コンポーネントを指定して、取得する
+	ComponentBase* getComponent(std::type_index type);
+
+private:
+	// ３次元座標でワールド行列を変更
+	void setPosition(float x, float y, float z);
 };
