@@ -13,15 +13,15 @@ void Input::updateKeyState(void* pState) noexcept {
 void Input::setMouseLeft(bool isDown) {
 	_isMouseLeftDown = isDown;
 	EventDispatcher::instance().publish(isDown
-		? EEventType::MouseLeftDown
-		: EEventType::MouseLeftUp);
+		? EventDispatcher::EEventType::MouseLeftDown
+		: EventDispatcher::EEventType::MouseLeftUp);
 }
 
 void Input::setMouseRight(bool isDown) {
 	_isMouseRightDown = isDown;
 	EventDispatcher::instance().publish(isDown
-		? EEventType::MouseRightDown
-		: EEventType::MouseRightUp);
+		? EventDispatcher::EEventType::MouseRightDown
+		: EventDispatcher::EEventType::MouseRightUp);
 }
 
 void Input::updateMouseState(UINT message) {

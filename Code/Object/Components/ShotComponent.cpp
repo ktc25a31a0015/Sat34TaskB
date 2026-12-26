@@ -2,12 +2,11 @@
 
 #include "../../Window/Input.h"
 #include "../GameObjectManager.h"
-#include "../GameObjects/GameObject.h"
 #include "../GameObjects/Bullet.h"
-#include "../../EventDispatcher.h"
+#include "../GameObjects/GameObject.h"
 
 void ShotComponent::initialize(GameObject& owner) {
-	EventDispatcher::instance().subscribe(EEventType::MouseLeftDown, []() {
+	_connection = EventDispatcher::instance().subscribe(EventDispatcher::EEventType::MouseLeftDown, []() {
 		GameObjectManager::instance().addObj<Bullet>(PolygonShapeType::Quad, { 0.f, 0.f, 0.f }, { 1.f, 1.f, 1.f, 1.f }, {});
 	});
 }
