@@ -6,7 +6,7 @@
 #include "../GameObjects/GameObject.h"
 
 void ShotComponent::initialize(GameObject& owner) {
-	_connection = EventDispatcher::instance().subscribe(EventDispatcher::EEventType::MouseLeftDown, []() {
-		GameObjectManager::instance().addObj<Bullet>(PolygonShapeType::Quad, { 0.f, 0.f, 0.f }, { 1.f, 1.f, 1.f, 1.f }, {});
+	_connection = EventDispatcher::instance().subscribe(EventDispatcher::EEventType::MouseLeftDown, [&owner]() {
+		GameObjectManager::instance().addObj<Bullet>(PolygonShapeType::Quad, owner.getPosition(), {1.f, 1.f, 1.f, 1.f}, {});
 	});
 }
