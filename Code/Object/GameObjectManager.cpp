@@ -115,3 +115,17 @@ void GameObjectManager::checkDestroy(std::vector<GameObjData>& objects) {
 void GameObjectManager::addObj(PolygonShapeType shapeType, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, std::initializer_list<ComponentBase*> components, std::wstring filePath) {
 	addObj<GameObject>(shapeType, pos, color, components, std::move(filePath));
 }
+
+std::vector<GameObject*> GameObjectManager::getAllObj() {
+	std::vector<GameObject*> result{};
+
+	for (auto& opaque : _opaqueObjs) {
+		result.emplace_back(opaque.pObj.get());
+	}
+
+	for (auto& transparent : _transparentObjs) {
+		result.emplace_back(transparent.pObj.get());
+	}
+
+	return result;
+}

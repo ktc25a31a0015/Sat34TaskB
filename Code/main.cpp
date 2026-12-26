@@ -14,14 +14,18 @@
 #include "DirectX/RootSignature.h"
 #include "DirectX/Shader.h"
 #include "DirectX/SwapChain.h"
+
 #include "Draw/Texture/Texture.h"
 #include "Draw/Texture/TextureManager.h"
+
 #include "Object/Camera.h"
+#include "Object/CollisionManager.h"
+#include "Object/Components/CollisionComponent.h"
 #include "Object/Components/InputMoveComponent.h"
+#include "Object/Components/ShotComponent.h"
 #include "Object/GameObjectManager.h"
 #include "Object/GameObjects/Bullet.h"
 #include "Object/GameObjects/GameObject.h"
-#include "Object/Components/ShotComponent.h"
 
 #include <cassert>
 
@@ -53,12 +57,10 @@ private:
 
 	DepthBuffer _depthBufferInstance{};
 
-	GameObject _triangleObjInstance{};
-
-	GameObject _quadObjInstance{};
-
 	Camera _cameraInstance{};
 	ConstantBuffer _cameraConstantBufferInstance{};
+
+	CollisionManager _collisionMgrInstance{};
 
 public:
 	bool initialize(HINSTANCE instance) noexcept {
@@ -216,13 +218,13 @@ public:
 		}
 
 		// １つめのゲームオブジェクトの作成
-		gameObjMgr.addObj(PolygonShapeType::Triangle, { 0.2f, 0.f, -0.2f }, { 1, 1, 1, 0.5f }, {}, L"second.png");
+		gameObjMgr.addObj(PolygonShapeType::Triangle, { 1.0f, 0.f, -0.2f }, { 1, 1, 1, 0.5f }, { new CollisionComponent() }, L"second.png");
 
 		// ２つめのゲームオブジェクトの作成
 		gameObjMgr.addObj(PolygonShapeType::Quad, { -0.2f, 0.f, 0.8f }, { 1, 1, 1, 1 }, {}, L"texture.png");
 
 		// ３つめのゲームオブジェクトの作成
-		gameObjMgr.addObj(PolygonShapeType::Quad, { -0.5f, 0.f, 0.3f }, { 1, 1, 1, 1 }, { new InputMoveComponent(), new ShotComponent() });
+		gameObjMgr.addObj(PolygonShapeType::Quad, { -0.5f, 0.f, 0.3f }, { 1, 1, 1, 1 }, { new InputMoveComponent(), new ShotComponent(), new CollisionComponent() });
 
 		return true;
 	}
@@ -234,6 +236,9 @@ public:
 		while (_windowInsntance.messageLoop()) {
 			// オブジェの更新
 			gameObjMgr.update();
+
+			// 当たり判定のチェック
+			_collisionMgrInstance.checkAll();
 
 			const auto backBufferIndex = _swapChainInstance.get()->GetCurrentBackBufferIndex();
 

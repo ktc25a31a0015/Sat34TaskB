@@ -46,6 +46,8 @@
     <ClCompile Include="Code\EventDispatcher.cpp" />
     <ClCompile Include="Code\main.cpp" />
     <ClCompile Include="Code\Object\Camera.cpp" />
+    <ClCompile Include="Code\Object\CollisionManager.cpp" />
+    <ClCompile Include="Code\Object\Components\CollisionComponent.cpp" />
     <ClCompile Include="Code\Object\Components\InputMoveComponent.cpp" />
     <ClCompile Include="Code\Object\Components\ShotComponent.cpp" />
     <ClCompile Include="Code\Object\GameObjectManager.cpp" />
@@ -76,6 +78,8 @@
     <ClInclude Include="Code\Draw\Texture\TextureManager.h" />
     <ClInclude Include="Code\EventDispatcher.h" />
     <ClInclude Include="Code\Object\Camera.h" />
+    <ClInclude Include="Code\Object\CollisionManager.h" />
+    <ClInclude Include="Code\Object\Components\CollisionComponent.h" />
     <ClInclude Include="Code\Object\Components\ComponentBase.h" />
     <ClInclude Include="Code\Object\Components\InputMoveComponent.h" />
     <ClInclude Include="Code\Object\Components\ShotComponent.h" />

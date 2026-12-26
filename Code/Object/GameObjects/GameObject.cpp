@@ -76,7 +76,15 @@ void GameObject::addComponent(ComponentBase* component) {
 	_components[typeid(*component)].reset(component);
 }
 
+bool GameObject::containComponent(std::type_index type) {
+	if (_components.size() <= 0) return false;
+
+	return _components.contains(type);
+}
+
 ComponentBase* GameObject::getComponent(std::type_index type) {
+	if (_components.size() <= 0) return nullptr;
+
 	auto it = _components.find(type);
 	if (it != _components.end()) {
 		return it->second.get();

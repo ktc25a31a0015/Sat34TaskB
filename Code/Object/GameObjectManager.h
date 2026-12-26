@@ -86,6 +86,11 @@ public:
 
 	void requestDestroy() { _isDestroyRequested = true; }
 
+	std::vector<GameObject*> getAllObj();
+
+	template<std::derived_from<ComponentBase> T>
+	std::vector<GameObject*> findAllCompInObj();
+
 private:
 	bool isValid();
 
@@ -147,4 +152,23 @@ void GameObjectManager::addObj(PolygonShapeType shapeType, DirectX::XMFLOAT3 pos
 	// “§‰ß«‚ÅŠi”[æ‚ðŒˆ’è
 	auto& destination = (color.w >= 1.f) ? _opaqueObjs : _transparentObjs;
 	destination.emplace_back(std::move(object), shapeType, bufferIndex);
+}
+
+template<std::derived_from<ComponentBase> T>
+std::vector<GameObject*> GameObjectManager::findAllCompInObj() {
+	std::vector<GameObject*> result{};
+
+	for (auto& opaque : _opaqueObjs) {
+		if (!opaque.pObj->containComponent(typeid(T))) continue;
+
+		result.emplace_back(opaque.pObj.get());
+	}
+
+	for (auto& transparent : _transparentObjs) {
+		if (!transparent.pObj->containComponent(typeid(T))) continue;
+
+		result.emplace_back(transparent.pObj.get());
+	}
+
+	return result;
 }

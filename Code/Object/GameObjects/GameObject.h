@@ -64,6 +64,9 @@ public:
 	// コンポーネントを指定して、オブジェに登録する
 	void addComponent(ComponentBase* component);
 
+	// 指定したコンポーネントが存在するか
+	bool containComponent(std::type_index type);
+
 	// コンポーネントを指定して、取得する
 	ComponentBase* getComponent(std::type_index type);
 
