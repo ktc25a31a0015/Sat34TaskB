@@ -39,4 +39,6 @@ public:
 	 * @return 使いたいスロット番号がシェーダー用のディスクリプタの数未満か
 	 */
 	bool isShaderValidIndex(UINT slotIndex) const noexcept;
+
+	UINT shaderNum() const noexcept { return _shaderNum; }
 };

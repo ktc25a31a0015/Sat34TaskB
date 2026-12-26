@@ -1,18 +1,13 @@
 #include "GameObject.h"
 
+#include "../../DirectX/ConstantBuffer.h"
 #include "../../Draw/Polygon/PolygonBase.h"
 #include "../../DirectX/CommandList.h"
 #include "../GameObjectManager.h"
 
 #include <cmath>
 
-bool GameObject::create(UINT slotIndex, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, D3D12_GPU_DESCRIPTOR_HANDLE texGpuHandle) noexcept {
-	if (!_bufferInstance.create(sizeof(PolygonBase::ConstBufferData), slotIndex)) {
-		assert(false && "ゲームオブジェクトのコンスタントバッファの生成に失敗しました");
-
-		return false;
-	}
-
+bool GameObject::create(DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, D3D12_GPU_DESCRIPTOR_HANDLE texGpuHandle) noexcept {
 	setPosition(pos.x, pos.y, pos.z);
 
 	_color = color;
@@ -24,7 +19,7 @@ bool GameObject::create(UINT slotIndex, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4
 	return true;
 }
 
-void GameObject::draw() noexcept {
+void GameObject::draw(ConstantBuffer& buffer) noexcept {
 	// コマンドリストの取得
 	auto* const commandList = CommandList::instance().get().Get();
 
@@ -35,10 +30,10 @@ void GameObject::draw() noexcept {
 	};
 
 	UINT8* pData{};
-	_bufferInstance.constantBuffer()->Map(0, nullptr, reinterpret_cast<void**>(&pData));
+	buffer.constantBuffer()->Map(0, nullptr, reinterpret_cast<void**>(&pData));
 	memcpy_s(pData, sizeof(data), &data, sizeof(data));
-	_bufferInstance.constantBuffer()->Unmap(0, nullptr);
-	commandList->SetGraphicsRootDescriptorTable(1, _bufferInstance.getGpuDescriptorHandle());
+	buffer.constantBuffer()->Unmap(0, nullptr);
+	commandList->SetGraphicsRootDescriptorTable(1, buffer.getGpuDescriptorHandle());
 
 	commandList->SetGraphicsRootDescriptorTable(2, _texGpuHandle);
 }
@@ -91,5 +86,5 @@ ComponentBase* GameObject::getComponent(std::type_index type) {
 void GameObject::requestDestroy() {
 	_destroyRequested = true;
 
-	GameObjectManager::instance().destroy();
+	GameObjectManager::instance().requestDestroy();
 }

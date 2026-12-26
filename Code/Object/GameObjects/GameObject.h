@@ -1,6 +1,5 @@
 #pragma once
 
-#include "../../DirectX/ConstantBuffer.h"
 #include "../Components/ComponentBase.h"
 
 #include <concepts>
@@ -8,6 +7,9 @@
 #include <memory>
 #include <typeindex>
 #include <unordered_map>
+#include <d3d12.h>
+
+class ConstantBuffer;
 
 class GameObject {
 public:
@@ -34,17 +36,15 @@ private:
 	DirectX::XMMATRIX _world = DirectX::XMMatrixIdentity();
 	DirectX::XMFLOAT4 _color = DirectX::XMFLOAT4(1.f, 1.f, 1.f, 1.f);
 
-	ConstantBuffer _bufferInstance{};
-
 	std::unordered_map<std::type_index, std::unique_ptr<ComponentBase>> _components{}; // コンポーネントを名前で管理するためのクラス
 
 	bool _destroyRequested = false;
 
 public:
-	bool create(UINT slotIndex, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, D3D12_GPU_DESCRIPTOR_HANDLE texGpuHandle) noexcept;
+	bool create(DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, D3D12_GPU_DESCRIPTOR_HANDLE texGpuHandle) noexcept;
 
 	// オブジェの描画
-	void draw() noexcept;
+	void draw(ConstantBuffer& buffer) noexcept;
 
 	// オブジェの更新
 	virtual void update() noexcept;

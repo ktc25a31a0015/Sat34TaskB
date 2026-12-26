@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../DirectX/ConstantBuffer.h"
+#include "../DirectX/DescriptorHeap.h"
 #include "../Draw/Polygon/PolygonBase.h"
 #include "../Draw/Polygon/QuadPolygon.h"
 #include "../Draw/Polygon/TrianglePolygon.h"
@@ -11,10 +13,15 @@
 #include <cassert>
 #include <concepts>
 #include <initializer_list>
+#include <list>
 #include <memory>
 #include <string>
 #include <utility>
 #include <vector>
+
+namespace {
+	constexpr UINT bufferSize = sizeof(PolygonBase::ConstBufferData);
+}
 
 enum PolygonShapeType { Triangle, Quad };
 
@@ -29,10 +36,12 @@ private:
 	struct GameObjData {
 		std::unique_ptr<GameObject> pObj;
 		PolygonShapeType shapeType;
+		UINT bufferIndex;
 
-		GameObjData(std::unique_ptr<GameObject>&& obj, PolygonShapeType shapeType)
+		GameObjData(std::unique_ptr<GameObject>&& obj, PolygonShapeType shapeType, UINT bufferIndex)
 			: pObj(std::move(obj))
-			, shapeType(shapeType) { }
+			, shapeType(shapeType)
+			, bufferIndex(bufferIndex) { }
 
 		// コピーを明示的に禁止する
 		GameObjData(const GameObjData&) = delete;
@@ -47,18 +56,21 @@ private:
 	TrianglePolygon _trianglePolyInstance{};
 	QuadPolygon _quadPolyInstance{};
 
+	// 配置しはじめるスロット番号
+	UINT _startSlotIndex = 0;
+
+	bool _isInitialized = false;
+	bool _isDestroyRequested = false;
+
 	/* ゲームオブジェクトのデータ配列 */
 	std::vector<GameObjData> _opaqueObjs{};
 	std::vector<GameObjData> _transparentObjs{};
 
-	// 配置しはじめるスロット番号
-	UINT _startSlotIndex = 0;
+	// コンスタントバッファ配列
+	std::vector<std::unique_ptr<ConstantBuffer>> _constBuffers{};
 
-	// オブジェの総数
-	UINT _objCount = 0;
-
-	bool _isInitialized = false;
-	bool _isDestroy = false;
+	// 生成済みで未使用なコンスタントバッファの要素番号配列
+	std::vector<UINT> _usableBufferIndices{};
 
 public:
 	bool initialize(UINT startSlotIndex);
@@ -72,25 +84,54 @@ public:
 	void addObj(PolygonShapeType shapeType, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, std::initializer_list<ComponentBase*> components, std::wstring filePath = L"default.png");
 	void addObj(PolygonShapeType shapeType, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, std::initializer_list<ComponentBase*> components, std::wstring filePath = L"default.png");
 
-	void destroy() { _isDestroy = true; }
+	void requestDestroy() { _isDestroyRequested = true; }
 
 private:
 	bool isValid();
 
 	bool draw(const GameObjData& data);
+
+	void checkDestroy(std::vector<GameObjData>& objects);
 };
 
 template<std::derived_from<GameObject> T>
 void GameObjectManager::addObj(PolygonShapeType shapeType, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, std::initializer_list<ComponentBase*> components, std::wstring filePath) {
 	if (!isValid()) return;
 
+	UINT objCount = _opaqueObjs.size() + _transparentObjs.size();
+
+	if (_startSlotIndex + objCount + 1 > DescriptorHeap::instance().shaderNum()) {
+		assert(false && "シェーダー用のヒープの数が足りないためオブジェの生成が出来ませんでした");
+
+		return;
+	}
+
+	UINT bufferIndex = objCount;
+
+	// 生成済みで未使用なバッファがあるとき
+	if (_usableBufferIndices.size() > 0) {
+		bufferIndex = _usableBufferIndices.back();
+		_usableBufferIndices.pop_back();
+	}
+	else {
+		// 未使用のバッファがないなら作成する
+		std::unique_ptr<ConstantBuffer> buffer(new ConstantBuffer);
+		if (!buffer->create(bufferSize, _startSlotIndex + objCount)) {
+			assert(false && "コンスタントバッファの作成に失敗しました");
+
+			return;
+		}
+
+		_constBuffers.emplace_back(std::move(buffer));
+	}
+
+	// テクスチャハンドルを取得
 	const auto texGpuHandle =
 		TextureManager::instance().getTexture(std::move(filePath)).getGpuHandle();
 
 	// ゲームオブジェクトの生成
 	std::unique_ptr<GameObject> object = std::make_unique<T>();
-
-	if (!object->create(_startSlotIndex + _objCount, pos, color, texGpuHandle)) {
+	if (!object->create(pos, color, texGpuHandle)) {
 		assert(false && "GameObject の生成に失敗しました");
 
 		return;
@@ -105,7 +146,5 @@ void GameObjectManager::addObj(PolygonShapeType shapeType, DirectX::XMFLOAT3 pos
 
 	// 透過性で格納先を決定
 	auto& destination = (color.w >= 1.f) ? _opaqueObjs : _transparentObjs;
-	destination.emplace_back(std::move(object), shapeType);
-
-	++_objCount;
+	destination.emplace_back(std::move(object), shapeType, bufferIndex);
 }

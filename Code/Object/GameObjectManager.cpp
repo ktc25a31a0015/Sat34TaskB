@@ -28,10 +28,8 @@ bool GameObjectManager::initialize(const UINT startSlotIndex) {
 	_opaqueObjs.clear();
 	_transparentObjs.clear();
 
-	/* オブジェの数の初期化 */
-	_objCount = 0;
-
 	_isInitialized = true;
+	_isDestroyRequested = false;
 
 	return true;
 }
@@ -47,7 +45,7 @@ bool GameObjectManager::isValid() {
 }
 
 bool GameObjectManager::draw(const GameObjData& data) {
-	data.pObj->draw();
+	data.pObj->draw(*_constBuffers[data.bufferIndex].get());
 
 	switch (data.shapeType) {
 	case PolygonShapeType::Triangle:
@@ -95,13 +93,23 @@ void GameObjectManager::update() {
 		transparent.pObj->update();
 	}
 
-	if (!_isDestroy) return;
-
 	// 全てのループを抜けてから削除に入る
-	std::erase_if(_opaqueObjs, [](const GameObjData& data) { return data.pObj->isDestroyRequested(); });
-	std::erase_if(_transparentObjs, [](const GameObjData& data) { return data.pObj->isDestroyRequested(); });
+	if (!_isDestroyRequested) return;
 
-	_isDestroy = false;
+	checkDestroy(_opaqueObjs);
+	checkDestroy(_transparentObjs);
+
+	_isDestroyRequested = false;
+}
+
+void GameObjectManager::checkDestroy(std::vector<GameObjData>& objects) {
+	std::erase_if(objects, [this](const GameObjData& data) {
+		if (!data.pObj->isDestroyRequested()) return false;
+
+		_usableBufferIndices.emplace_back(data.bufferIndex);
+
+		return true;
+	});
 }
 
 void GameObjectManager::addObj(PolygonShapeType shapeType, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, std::initializer_list<ComponentBase*> components, std::wstring filePath) {
