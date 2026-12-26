@@ -17,5 +17,6 @@ public:
 	ComponentBase& operator=(ComponentBase&&) = default;
 
 public:
+	virtual void initialize(GameObject& owner) {}
 	virtual void update(GameObject& owner) {}
 };

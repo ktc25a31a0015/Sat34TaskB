@@ -71,7 +71,9 @@ DirectX::XMFLOAT4 GameObject::color() const noexcept {
 }
 
 void GameObject::addComponent(ComponentBase* component) {
-	_components[typeid(component)].reset(component);
+	component->initialize(*this);
+
+	_components[typeid(*component)].reset(component);
 }
 
 ComponentBase* GameObject::getComponent(std::type_index type) {

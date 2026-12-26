@@ -43,9 +43,11 @@
     <ClCompile Include="Code\Draw\Polygon\TrianglePolygon.cpp" />
     <ClCompile Include="Code\Draw\Texture\Texture.cpp" />
     <ClCompile Include="Code\Draw\Texture\TextureManager.cpp" />
+    <ClCompile Include="Code\EventDispatcher.cpp" />
     <ClCompile Include="Code\main.cpp" />
     <ClCompile Include="Code\Object\Camera.cpp" />
     <ClCompile Include="Code\Object\Components\InputMoveComponent.cpp" />
+    <ClCompile Include="Code\Object\Components\ShotComponent.cpp" />
     <ClCompile Include="Code\Object\GameObjectManager.cpp" />
     <ClCompile Include="Code\Object\GameObjects\Bullet.cpp" />
     <ClCompile Include="Code\Object\GameObjects\GameObject.cpp" />
@@ -72,9 +74,11 @@
     <ClInclude Include="Code\Draw\Polygon\TrianglePolygon.h" />
     <ClInclude Include="Code\Draw\Texture\Texture.h" />
     <ClInclude Include="Code\Draw\Texture\TextureManager.h" />
+    <ClInclude Include="Code\EventDispatcher.h" />
     <ClInclude Include="Code\Object\Camera.h" />
     <ClInclude Include="Code\Object\Components\ComponentBase.h" />
     <ClInclude Include="Code\Object\Components\InputMoveComponent.h" />
+    <ClInclude Include="Code\Object\Components\ShotComponent.h" />
     <ClInclude Include="Code\Object\GameObjectManager.h" />
     <ClInclude Include="Code\Object\GameObjects\Bullet.h" />
     <ClInclude Include="Code\Object\GameObjects\GameObject.h" />

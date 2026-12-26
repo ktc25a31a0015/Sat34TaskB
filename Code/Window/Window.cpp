@@ -17,6 +17,14 @@ namespace {
 			PostQuitMessage(0);
 
 			return 0;
+
+		case WM_LBUTTONDOWN:
+		case WM_RBUTTONDOWN:
+		case WM_LBUTTONUP:
+		case WM_RBUTTONUP:
+			Input::instance().updateMouseState(msg);
+
+			return 0;
 		}
 
 		return DefWindowProc(hwnd, msg, wParam, lParam);

@@ -21,6 +21,7 @@
 #include "Object/GameObjectManager.h"
 #include "Object/GameObjects/Bullet.h"
 #include "Object/GameObjects/GameObject.h"
+#include "Object/Components/ShotComponent.h"
 
 #include <cassert>
 
@@ -92,7 +93,7 @@ public:
 		}
 
 		// 使用する全てのディスクリプタヒープの集約
-		if (!DescriptorHeap::instance().create(_swapChainInstance.getDesc().BufferCount, 1, 9)) {
+		if (!DescriptorHeap::instance().create(_swapChainInstance.getDesc().BufferCount, 1, 32)) {
 			assert(false && "ディスクリプタヒープの作成に失敗しました。");
 
 			return false;
@@ -221,7 +222,7 @@ public:
 		gameObjMgr.addObj(PolygonShapeType::Quad, { -0.2f, 0.f, 0.8f }, { 1, 1, 1, 1 }, {}, L"texture.png");
 
 		// ３つめのゲームオブジェクトの作成
-		gameObjMgr.addObj(PolygonShapeType::Quad, { -0.5f, 0.f, 0.3f }, { 1, 1, 1, 1 }, { new InputMoveComponent() });
+		gameObjMgr.addObj(PolygonShapeType::Quad, { -0.5f, 0.f, 0.3f }, { 1, 1, 1, 1 }, { new InputMoveComponent(), new ShotComponent() });
 
 		// ４つめのゲームオブジェクトの作成
 		gameObjMgr.addObj<Bullet>(PolygonShapeType::Triangle, { 0.0f, 0.5f, -0.3f }, { 0.5f, 1, 1, 1 }, {}, L"texture.png");
