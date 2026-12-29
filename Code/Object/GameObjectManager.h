@@ -63,8 +63,7 @@ private:
 	bool _isDestroyRequested = false;
 
 	/* ゲームオブジェクトのデータ配列 */
-	std::vector<GameObjData> _opaqueObjs{};
-	std::vector<GameObjData> _transparentObjs{};
+	std::vector<GameObjData> _objects{};
 
 	// コンスタントバッファ配列
 	std::vector<std::unique_ptr<ConstantBuffer>> _constBuffers{};
@@ -96,14 +95,14 @@ private:
 
 	bool draw(const GameObjData& data);
 
-	void checkDestroy(std::vector<GameObjData>& objects);
+	void checkDestroy();
 };
 
 template<std::derived_from<GameObject> T>
 void GameObjectManager::addObj(PolygonShapeType shapeType, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, std::initializer_list<ComponentBase*> components, std::wstring filePath) {
 	if (!isValid()) return;
 
-	UINT objCount = _opaqueObjs.size() + _transparentObjs.size();
+	UINT objCount = _objects.size();
 
 	if (_startSlotIndex + objCount + 1 > DescriptorHeap::instance().shaderNum()) {
 		assert(false && "シェーダー用のヒープの数が足りないためオブジェの生成が出来ませんでした");
@@ -149,25 +148,17 @@ void GameObjectManager::addObj(PolygonShapeType shapeType, DirectX::XMFLOAT3 pos
 		}
 	}
 
-	// 透過性で格納先を決定
-	auto& destination = (color.w >= 1.f) ? _opaqueObjs : _transparentObjs;
-	destination.emplace_back(std::move(object), shapeType, bufferIndex);
+	_objects.emplace_back(std::move(object), shapeType, bufferIndex);
 }
 
 template<std::derived_from<ComponentBase> T>
 std::vector<GameObject*> GameObjectManager::findAllCompInObj() {
 	std::vector<GameObject*> result{};
 
-	for (auto& opaque : _opaqueObjs) {
-		if (!opaque.pObj->containComponent(typeid(T))) continue;
+	for (auto& obj : _objects) {
+		if (!obj.pObj->containComponent(typeid(T))) continue;
 
-		result.emplace_back(opaque.pObj.get());
-	}
-
-	for (auto& transparent : _transparentObjs) {
-		if (!transparent.pObj->containComponent(typeid(T))) continue;
-
-		result.emplace_back(transparent.pObj.get());
+		result.emplace_back(obj.pObj.get());
 	}
 
 	return result;

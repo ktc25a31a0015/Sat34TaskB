@@ -10,7 +10,7 @@
 bool GameObject::create(DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, D3D12_GPU_DESCRIPTOR_HANDLE texGpuHandle) noexcept {
 	setPosition(pos);
 
-	_color = color;
+	setColor(color);
 
 	_texGpuHandle = texGpuHandle;
 
@@ -89,6 +89,7 @@ void GameObject::setScale(DirectX::XMFLOAT3 scale) {
 
 void GameObject::setColor(DirectX::XMFLOAT4 color) {
 	_color = color;
+	_isOpaque = _color.w >= 1.f;
 }
 
 void GameObject::addComponent(ComponentBase* component) {

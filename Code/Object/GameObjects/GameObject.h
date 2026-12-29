@@ -47,6 +47,7 @@ private:
 
 	std::unordered_map<std::type_index, std::unique_ptr<ComponentBase>> _components{}; // コンポーネントを名前で管理するためのクラス
 
+	bool _isOpaque = true; // オブジェの色が不透明か
 	bool _destroyRequested = false;
 
 public:
@@ -57,6 +58,9 @@ public:
 
 	// オブジェの更新
 	virtual void update() noexcept;
+
+	// オブジェの色が不透明か
+	bool isOpaque() const noexcept { return _isOpaque; }
 
 	// ワールド行列の取得
 	DirectX::XMMATRIX getWorld() const noexcept { return _world; }

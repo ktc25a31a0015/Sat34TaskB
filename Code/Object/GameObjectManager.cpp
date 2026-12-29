@@ -25,8 +25,7 @@ bool GameObjectManager::initialize(const UINT startSlotIndex) {
 	}
 
 	/* オブジェ配列の初期化 */
-	_opaqueObjs.clear();
-	_transparentObjs.clear();
+	_objects.clear();
 
 	_isInitialized = true;
 	_isDestroyRequested = false;
@@ -70,46 +69,47 @@ bool GameObjectManager::draw(const GameObjData& data) {
 void GameObjectManager::drawAll() {
 	if (!isValid()) return;
 
+	// オブジェをカメラから遠い順（今回は Z + が遠くという前提）に並べ替え、描画する
+	std::sort(_objects.begin(), _objects.end(), [](const auto& a, const auto& b) {
+		return a.pObj->getPosition().z > b.pObj->getPosition().z;
+	});
+
 	// 不透明オブジェを先にすべて描画
-	for (auto& opaque : _opaqueObjs) {
+	for (auto& opaque : _objects) {
+		if (!opaque.pObj->isOpaque()) continue;
+
 		if (!draw(opaque)) return;
 	}
 
-	// 半透明オブジェをカメラから遠い順（今回は Z + が遠くという前提）に並べ替え、描画する
-	std::sort(_transparentObjs.begin(), _transparentObjs.end(), [](const auto& a, const auto& b) {
-		return a.pObj->getPosition().z > b.pObj->getPosition().z;
-	});
-	for (auto& transparent : _transparentObjs) {
+	// 半透明オブジェを距離順に描画
+	for (auto& transparent : _objects) {
+		if (transparent.pObj->isOpaque()) continue;
+
 		if (!draw(transparent)) return;
 	}
 }
 
 void GameObjectManager::update() {
-	for (auto& opaque : _opaqueObjs) {
-		opaque.pObj->update();
+	for (auto& obj : _objects) {
+		obj.pObj->update();
 	}
 
-	for (auto& transparent : _transparentObjs) {
-		transparent.pObj->update();
-	}
-
-	// 全てのループを抜けてから削除に入る
-	if (!_isDestroyRequested) return;
-
-	checkDestroy(_opaqueObjs);
-	checkDestroy(_transparentObjs);
-
-	_isDestroyRequested = false;
+	// 全てのループを抜けてから削除確認に入る
+	checkDestroy();
 }
 
-void GameObjectManager::checkDestroy(std::vector<GameObjData>& objects) {
-	std::erase_if(objects, [this](const GameObjData& data) {
+void GameObjectManager::checkDestroy() {
+	if (!_isDestroyRequested) return;
+
+	std::erase_if(_objects, [this](const GameObjData& data) {
 		if (!data.pObj->isDestroyRequested()) return false;
 
 		_usableBufferIndices.emplace_back(data.bufferIndex);
 
 		return true;
 	});
+
+	_isDestroyRequested = false;
 }
 
 void GameObjectManager::addObj(PolygonShapeType shapeType, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, std::initializer_list<ComponentBase*> components, std::wstring filePath) {
@@ -119,12 +119,8 @@ void GameObjectManager::addObj(PolygonShapeType shapeType, DirectX::XMFLOAT3 pos
 std::vector<GameObject*> GameObjectManager::getAllObj() {
 	std::vector<GameObject*> result{};
 
-	for (auto& opaque : _opaqueObjs) {
-		result.emplace_back(opaque.pObj.get());
-	}
-
-	for (auto& transparent : _transparentObjs) {
-		result.emplace_back(transparent.pObj.get());
+	for (auto& obj : _objects) {
+		result.emplace_back(obj.pObj.get());
 	}
 
 	return result;
