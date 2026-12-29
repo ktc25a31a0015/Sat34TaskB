@@ -44,6 +44,7 @@
     <ClCompile Include="Code\Draw\Texture\Texture.cpp" />
     <ClCompile Include="Code\Draw\Texture\TextureManager.cpp" />
     <ClCompile Include="Code\EventDispatcher.cpp" />
+    <ClCompile Include="Code\ImGuiClass.cpp" />
     <ClCompile Include="Code\main.cpp" />
     <ClCompile Include="Code\Object\Camera.cpp" />
     <ClCompile Include="Code\Object\CollisionManager.cpp" />
@@ -55,6 +56,13 @@
     <ClCompile Include="Code\Object\GameObjects\GameObject.cpp" />
     <ClCompile Include="Code\Window\Input.cpp" />
     <ClCompile Include="Code\Window\Window.cpp" />
+    <ClCompile Include="external\ImGui\backends\imgui_impl_dx12.cpp" />
+    <ClCompile Include="external\ImGui\backends\imgui_impl_win32.cpp" />
+    <ClCompile Include="external\ImGui\imgui.cpp" />
+    <ClCompile Include="external\ImGui\imgui_demo.cpp" />
+    <ClCompile Include="external\ImGui\imgui_draw.cpp" />
+    <ClCompile Include="external\ImGui\imgui_tables.cpp" />
+    <ClCompile Include="external\ImGui\imgui_widgets.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Code\DirectX\CommandAllocator.h" />
@@ -77,6 +85,7 @@
     <ClInclude Include="Code\Draw\Texture\Texture.h" />
     <ClInclude Include="Code\Draw\Texture\TextureManager.h" />
     <ClInclude Include="Code\EventDispatcher.h" />
+    <ClInclude Include="Code\ImGuiClass.h" />
     <ClInclude Include="Code\Object\Camera.h" />
     <ClInclude Include="Code\Object\CollisionManager.h" />
     <ClInclude Include="Code\Object\Components\CollisionComponent.h" />
@@ -89,6 +98,14 @@
     <ClInclude Include="Code\Singleton.h" />
     <ClInclude Include="Code\Window\Input.h" />
     <ClInclude Include="Code\Window\Window.h" />
+    <ClInclude Include="external\ImGui\backends\imgui_impl_dx12.h" />
+    <ClInclude Include="external\ImGui\backends\imgui_impl_win32.h" />
+    <ClInclude Include="external\ImGui\imconfig.h" />
+    <ClInclude Include="external\ImGui\imgui.h" />
+    <ClInclude Include="external\ImGui\imgui_internal.h" />
+    <ClInclude Include="external\ImGui\imstb_rectpack.h" />
+    <ClInclude Include="external\ImGui\imstb_textedit.h" />
+    <ClInclude Include="external\ImGui\imstb_truetype.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>
@@ -143,7 +160,7 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <IncludePath>external/DirectXTex/DirectXTex;$(IncludePath)</IncludePath>
+    <IncludePath>external/DirectXTex/DirectXTex;external/ImGui;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>

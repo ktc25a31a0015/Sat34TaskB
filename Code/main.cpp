@@ -1,5 +1,7 @@
 #include "Window/Window.h"
 
+#include "ImGuiClass.h"
+
 #include "DirectX/CommandAllocator.h"
 #include "DirectX/CommandList.h"
 #include "DirectX/CommandQueue.h"
@@ -61,6 +63,8 @@ private:
 	ConstantBuffer _cameraConstantBufferInstance{};
 
 	CollisionManager _collisionMgrInstance{};
+
+	ImGuiClass _imGuiInstance{};
 
 public:
 	bool initialize(HINSTANCE instance) noexcept {
@@ -151,6 +155,10 @@ public:
 			return false;
 		}
 
+		// ImGui の作成
+		// ImGuiをヒープの先頭とする
+		_imGuiInstance.initialize(_windowInsntance.handle(), _commandQueueInstance, 2, 0);
+
 		// カメラの生成
 		_cameraInstance.initialize(_windowInsntance);
 
@@ -162,8 +170,7 @@ public:
 		}
 
 		// カメラ用コンスタントバッファの生成
-		// カメラ用はディスクリプタヒープの先頭に生成
-		if (!_cameraConstantBufferInstance.create(sizeof(Camera::ConstBufferData), 0)) {
+		if (!_cameraConstantBufferInstance.create(sizeof(Camera::ConstBufferData), 1)) {
 			assert(false && "カメラ用コンスタントバッファの生成に失敗しました");
 
 			return false;
@@ -176,7 +183,7 @@ public:
 		commandList.reset(_commandAllocatorInstance[0]);
 
 		// 全てのテクスチャの生成
-		if (!texMgr.createAll(1, { L"default.png", L"texture.png", L"second.png"})) {
+		if (!texMgr.createAll(2, { L"default.png", L"texture.png", L"second.png"})) {
 			assert(false && "いずれかのテクスチャの読み込みに失敗しました");
 
 			return false;
@@ -211,7 +218,7 @@ public:
 		auto& gameObjMgr = GameObjectManager::instance();
 
 		// ゲームオブジェの管理クラスを初期化
-		if (!gameObjMgr.initialize(1 + texMgr.getTexCount())) {
+		if (!gameObjMgr.initialize(2 + texMgr.getTexCount())) {
 			assert(false && "GameObjectManager の初期化に失敗しました");
 
 			return false;
@@ -309,6 +316,9 @@ public:
 
 			// すべてのゲームオブジェの描画
 			gameObjMgr.drawAll();
+
+			// ImGui の更新
+			_imGuiInstance.update(commandList);
 			
 			// リソースバリアでレンダーターゲットを RenderTarget から Present へ変更
 			auto rtToP = resourceBarrier(_renderTargetInstance.get(backBufferIndex).Get(), D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);

@@ -1,6 +1,12 @@
 #include "Window.h"
 
 #include "Input.h"
+#include "../ImGuiClass.h"
+
+#include <backends/imgui_impl_dx12.h>
+#include <backends/imgui_impl_win32.h>
+
+extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
 namespace {
 	/**
@@ -12,8 +18,12 @@ namespace {
 	 * @return 処理結果
 	 */
 	LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
+		if (ImGui_ImplWin32_WndProcHandler(hwnd, msg, wParam, lParam)) return true;
+
 		switch (msg) {
 		case WM_DESTROY: // ウィンドウが閉じられたとき
+			ImGuiClass::shutdown();
+
 			PostQuitMessage(0);
 
 			return 0;

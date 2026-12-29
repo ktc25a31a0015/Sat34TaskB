@@ -3,6 +3,7 @@
 #include "Device.h"
 #include "RootSignature.h"
 #include "Shader.h"
+#include "SwapChain.h"
 
 #include <cassert>
 
@@ -176,7 +177,7 @@ bool PipelineStateObject::create(const Shader& shader, const RootSignature& root
 	psoDesc.SampleMask				= UINT_MAX;
 	psoDesc.PrimitiveTopologyType	= D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
 	psoDesc.NumRenderTargets		= 1;
-	psoDesc.RTVFormats[0]			= DXGI_FORMAT_R8G8B8A8_UNORM; // スワップチェーン作成時のフォーマットと一致させる
+	psoDesc.RTVFormats[0]			= SwapChain::format; // スワップチェーン作成時のフォーマットと一致させる
 	psoDesc.SampleDesc.Count		= 1;
 
 	// PSO作成

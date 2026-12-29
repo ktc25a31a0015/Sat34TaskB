@@ -1,0 +1,282 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="Code\EventDispatcher.cpp">
+      <Filter>Code</Filter>
+    </ClCompile>
+    <ClCompile Include="Code\main.cpp">
+      <Filter>Code</Filter>
+    </ClCompile>
+    <ClCompile Include="external\ImGui\imgui.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="external\ImGui\imgui_demo.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="external\ImGui\imgui_draw.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="external\ImGui\imgui_tables.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="external\ImGui\imgui_widgets.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="external\ImGui\backends\imgui_impl_dx12.cpp">
+      <Filter>ImGui\backends</Filter>
+    </ClCompile>
+    <ClCompile Include="external\ImGui\backends\imgui_impl_win32.cpp">
+      <Filter>ImGui\backends</Filter>
+    </ClCompile>
+    <ClCompile Include="Code\DirectX\CommandAllocator.cpp">
+      <Filter>Code\DirectX</Filter>
+    </ClCompile>
+    <ClCompile Include="Code\DirectX\CommandList.cpp">
+      <Filter>Code\DirectX</Filter>
+    </ClCompile>
+    <ClCompile Include="Code\DirectX\CommandQueue.cpp">
+      <Filter>Code\DirectX</Filter>
+    </ClCompile>
+    <ClCompile Include="Code\DirectX\ConstantBuffer.cpp">
+      <Filter>Code\DirectX</Filter>
+    </ClCompile>
+    <ClCompile Include="Code\DirectX\DepthBuffer.cpp">
+      <Filter>Code\DirectX</Filter>
+    </ClCompile>
+    <ClCompile Include="Code\DirectX\DescriptorHeap.cpp">
+      <Filter>Code\DirectX</Filter>
+    </ClCompile>
+    <ClCompile Include="Code\DirectX\Device.cpp">
+      <Filter>Code\DirectX</Filter>
+    </ClCompile>
+    <ClCompile Include="Code\DirectX\DXGI.cpp">
+      <Filter>Code\DirectX</Filter>
+    </ClCompile>
+    <ClCompile Include="Code\DirectX\Fence.cpp">
+      <Filter>Code\DirectX</Filter>
+    </ClCompile>
+    <ClCompile Include="Code\DirectX\PipelineStateObject.cpp">
+      <Filter>Code\DirectX</Filter>
+    </ClCompile>
+    <ClCompile Include="Code\DirectX\RenderTarget.cpp">
+      <Filter>Code\DirectX</Filter>
+    </ClCompile>
+    <ClCompile Include="Code\DirectX\RootSignature.cpp">
+      <Filter>Code\DirectX</Filter>
+    </ClCompile>
+    <ClCompile Include="Code\DirectX\Shader.cpp">
+      <Filter>Code\DirectX</Filter>
+    </ClCompile>
+    <ClCompile Include="Code\DirectX\SwapChain.cpp">
+      <Filter>Code\DirectX</Filter>
+    </ClCompile>
+    <ClCompile Include="Code\Draw\Polygon\PolygonBase.cpp">
+      <Filter>Code\Draw\Polygon</Filter>
+    </ClCompile>
+    <ClCompile Include="Code\Draw\Polygon\QuadPolygon.cpp">
+      <Filter>Code\Draw\Polygon</Filter>
+    </ClCompile>
+    <ClCompile Include="Code\Draw\Polygon\TrianglePolygon.cpp">
+      <Filter>Code\Draw\Polygon</Filter>
+    </ClCompile>
+    <ClCompile Include="Code\Draw\Texture\Texture.cpp">
+      <Filter>Code\Draw\Texture</Filter>
+    </ClCompile>
+    <ClCompile Include="Code\Draw\Texture\TextureManager.cpp">
+      <Filter>Code\Draw\Texture</Filter>
+    </ClCompile>
+    <ClCompile Include="Code\Object\Camera.cpp">
+      <Filter>Code\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="Code\Object\CollisionManager.cpp">
+      <Filter>Code\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="Code\Object\GameObjectManager.cpp">
+      <Filter>Code\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="Code\Object\Components\InputMoveComponent.cpp">
+      <Filter>Code\Object\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Code\Object\Components\ShotComponent.cpp">
+      <Filter>Code\Object\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Code\Object\GameObjects\GameObject.cpp">
+      <Filter>Code\Object\GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="Code\Object\Components\CollisionComponent.cpp">
+      <Filter>Code\Object\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Code\Object\GameObjects\Bullet.cpp">
+      <Filter>Code\Object\GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="Code\Window\Input.cpp">
+      <Filter>Code\Window</Filter>
+    </ClCompile>
+    <ClCompile Include="Code\Window\Window.cpp">
+      <Filter>Code\Window</Filter>
+    </ClCompile>
+    <ClCompile Include="Code\ImGuiClass.cpp">
+      <Filter>Code</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Code\EventDispatcher.h">
+      <Filter>Code</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\Singleton.h">
+      <Filter>Code</Filter>
+    </ClInclude>
+    <ClInclude Include="external\ImGui\imconfig.h">
+      <Filter>ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="external\ImGui\imgui.h">
+      <Filter>ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="external\ImGui\imgui_internal.h">
+      <Filter>ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="external\ImGui\imstb_rectpack.h">
+      <Filter>ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="external\ImGui\imstb_textedit.h">
+      <Filter>ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="external\ImGui\imstb_truetype.h">
+      <Filter>ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="external\ImGui\backends\imgui_impl_dx12.h">
+      <Filter>ImGui\backends</Filter>
+    </ClInclude>
+    <ClInclude Include="external\ImGui\backends\imgui_impl_win32.h">
+      <Filter>ImGui\backends</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\DirectX\CommandAllocator.h">
+      <Filter>Code\DirectX</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\DirectX\CommandList.h">
+      <Filter>Code\DirectX</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\DirectX\CommandQueue.h">
+      <Filter>Code\DirectX</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\DirectX\ConstantBuffer.h">
+      <Filter>Code\DirectX</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\DirectX\DepthBuffer.h">
+      <Filter>Code\DirectX</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\DirectX\DescriptorHeap.h">
+      <Filter>Code\DirectX</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\DirectX\Device.h">
+      <Filter>Code\DirectX</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\DirectX\DXGI.h">
+      <Filter>Code\DirectX</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\DirectX\Fence.h">
+      <Filter>Code\DirectX</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\DirectX\PipelineStateObject.h">
+      <Filter>Code\DirectX</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\DirectX\RenderTarget.h">
+      <Filter>Code\DirectX</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\DirectX\RootSignature.h">
+      <Filter>Code\DirectX</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\DirectX\Shader.h">
+      <Filter>Code\DirectX</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\DirectX\SwapChain.h">
+      <Filter>Code\DirectX</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\Draw\Polygon\PolygonBase.h">
+      <Filter>Code\Draw\Polygon</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\Draw\Polygon\QuadPolygon.h">
+      <Filter>Code\Draw\Polygon</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\Draw\Polygon\TrianglePolygon.h">
+      <Filter>Code\Draw\Polygon</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\Draw\Texture\Texture.h">
+      <Filter>Code\Draw\Texture</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\Draw\Texture\TextureManager.h">
+      <Filter>Code\Draw\Texture</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\Object\Camera.h">
+      <Filter>Code\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\Object\CollisionManager.h">
+      <Filter>Code\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\Object\GameObjectManager.h">
+      <Filter>Code\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\Object\Components\InputMoveComponent.h">
+      <Filter>Code\Object\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\Object\Components\ShotComponent.h">
+      <Filter>Code\Object\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\Object\GameObjects\GameObject.h">
+      <Filter>Code\Object\GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\Object\Components\CollisionComponent.h">
+      <Filter>Code\Object\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\Object\Components\ComponentBase.h">
+      <Filter>Code\Object\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\Object\GameObjects\Bullet.h">
+      <Filter>Code\Object\GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\Window\Input.h">
+      <Filter>Code\Window</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\Window\Window.h">
+      <Filter>Code\Window</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\ImGuiClass.h">
+      <Filter>Code</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="ImGui">
+      <UniqueIdentifier>{027dcd9d-0a00-4aa0-a2d4-eae6e320ae3f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Code">
+      <UniqueIdentifier>{4fff24d4-2616-44db-870a-3f16114bbdee}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ImGui\backends">
+      <UniqueIdentifier>{157985c5-6b8e-41fe-8154-2630de77b0f0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Code\DirectX">
+      <UniqueIdentifier>{d0ae86cb-3007-4bf8-9f1e-89c80b03b653}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Code\Draw">
+      <UniqueIdentifier>{9454bd14-dee8-4e82-9100-df15a566a9d3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Code\Draw\Polygon">
+      <UniqueIdentifier>{77316834-e8a8-41a4-95b1-d30384a88811}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Code\Draw\Texture">
+      <UniqueIdentifier>{c6ce8292-2218-430f-832d-211715d4c9c8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Code\Object">
+      <UniqueIdentifier>{e1268356-3980-404d-b89d-ac40695f00fa}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Code\Object\Components">
+      <UniqueIdentifier>{ee21d200-af3e-4029-ad71-83e1ea0c39a7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Code\Object\GameObjects">
+      <UniqueIdentifier>{1b33ffe2-e7a5-4f6f-b99d-faeb5826d537}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Code\Window">
+      <UniqueIdentifier>{4765e550-02ee-4a45-8183-731a1eecdffa}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>
