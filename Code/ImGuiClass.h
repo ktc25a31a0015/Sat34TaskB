@@ -10,7 +10,7 @@ public:
 	~ImGuiClass() = default;
 
 public:
-	void initialize(HWND hwnd, CommandQueue commandQueue, UINT frameBuffer, UINT slotIndex);
+	bool initialize(HWND hwnd, CommandQueue commandQueue, UINT frameBuffer, UINT slotIndex);
 	void update(ID3D12GraphicsCommandList* commandList);
 
 	static void shutdown();

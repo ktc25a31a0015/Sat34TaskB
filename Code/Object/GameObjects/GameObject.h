@@ -30,11 +30,20 @@ public:
 		DirectX::XMFLOAT4 _color{};
 	};
 
+	enum EulerOrder { XYZ, XZY, YXZ, YZX, ZXY, ZYX };
+
 private:
 	D3D12_GPU_DESCRIPTOR_HANDLE _texGpuHandle{};
 
 	DirectX::XMMATRIX _world = DirectX::XMMatrixIdentity();
+	DirectX::XMFLOAT3 _position		= { 0.0f, 0.0f, 0.0f };
+	DirectX::XMFLOAT4 _quaternion	= { 0.0f, 0.0f, 0.0f, 1.0f };
+	DirectX::XMFLOAT3 _euler		= { 0.0f, 0.0f, 0.0f };
+	DirectX::XMFLOAT3 _scale		= { 1.0f, 1.0, 1.0f };
+
 	DirectX::XMFLOAT4 _color = DirectX::XMFLOAT4(1.f, 1.f, 1.f, 1.f);
+
+	EulerOrder _eulerOrder = EulerOrder::XYZ;
 
 	std::unordered_map<std::type_index, std::unique_ptr<ComponentBase>> _components{}; // コンポーネントを名前で管理するためのクラス
 
@@ -50,17 +59,49 @@ public:
 	virtual void update() noexcept;
 
 	// ワールド行列の取得
-	DirectX::XMMATRIX getWorld() const noexcept;
+	DirectX::XMMATRIX getWorld() const noexcept { return _world; }
 
+	// ワールド行列の変更
+	void setWorld();
+
+	/* 位置情報 */
 	// ３次元座標の取得
-	DirectX::XMFLOAT3 getPosition() const noexcept;
+	DirectX::XMFLOAT3 getPosition() const noexcept { return _position; }
+
+	// ３次元座標でワールド行列を変更
+	void setPosition(DirectX::XMFLOAT3 pos);
 
 	// ３次元座標で指定した座標を足し合わせる
 	void addPosition(float dx, float dy, float dz);
 
-	// カラーの取得
-	DirectX::XMFLOAT4 color() const noexcept;
+	/* 回転情報 */
+	// クォータニオンを取得
+	DirectX::XMFLOAT4 getQuaternion() const noexcept { return _quaternion; }
 
+	// オイラー角を取得
+	DirectX::XMFLOAT3 getEuler() const noexcept { return _euler; }
+
+	// 回転をクォータニオンで変更
+	void setQuaternion(DirectX::XMFLOAT4 quaternion);
+
+	// 回転をオイラー角で変更
+	void setEuler(DirectX::XMFLOAT3 euler);
+
+	/* 拡縮情報 */
+	// 大きさを取得
+	DirectX::XMFLOAT3 getScale() const noexcept { return _scale; }
+
+	// 大きさを変更
+	void setScale(DirectX::XMFLOAT3 scale);
+
+	/* カラー情報 */
+	// カラーの取得
+	DirectX::XMFLOAT4 getColor() const noexcept { return _color; }
+
+	// カラーの変更
+	void setColor(DirectX::XMFLOAT4 color);
+
+	/* コンポーネント */
 	// コンポーネントを指定して、オブジェに登録する
 	void addComponent(ComponentBase* component);
 
@@ -70,6 +111,7 @@ public:
 	// コンポーネントを指定して、取得する
 	ComponentBase* getComponent(std::type_index type);
 
+	// 削除申請
 	bool isDestroyRequested() const noexcept { return _destroyRequested; }
 
 protected:
@@ -79,6 +121,9 @@ protected:
 	void requestDestroy();
 
 private:
-	// ３次元座標でワールド行列を変更
-	void setPosition(float x, float y, float z);
+	// クォータニオンをオイラー角に変換
+	void toEulerAngle();
+
+	// オイラー角をクォータニオンに変換
+	void toQuaternion();
 };

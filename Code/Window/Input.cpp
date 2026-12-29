@@ -2,6 +2,8 @@
 
 #include "../EventDispatcher.h"
 
+#include <imgui.h>
+
 bool Input::getKey(uint16_t sKey) const noexcept {
 	return (_keyState[sKey] & 0x80) != 0;
 }
@@ -25,6 +27,9 @@ void Input::setMouseRight(bool isDown) {
 }
 
 void Input::updateMouseState(UINT message) {
+	// ImGui がマウスを使ってるときはスルー
+	if (ImGui::GetIO().WantCaptureMouse) return;
+
 	auto& event = EventDispatcher::instance();
 
 	switch (message) {

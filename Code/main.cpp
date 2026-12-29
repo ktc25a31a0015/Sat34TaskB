@@ -157,7 +157,11 @@ public:
 
 		// ImGui ‚Ìì¬
 		// ImGui‚ğƒq[ƒv‚Ìæ“ª‚Æ‚·‚é
-		_imGuiInstance.initialize(_windowInsntance.handle(), _commandQueueInstance, 2, 0);
+		if (!_imGuiInstance.initialize(_windowInsntance.handle(), _commandQueueInstance, 2, 0)) {
+			assert(false && "ImGui ‚Ì‰Šú‰»‚É¸”s‚µ‚Ü‚µ‚½");
+
+			return false;
+		}
 
 		// ƒJƒƒ‰‚Ì¶¬
 		_cameraInstance.initialize(_windowInsntance);
