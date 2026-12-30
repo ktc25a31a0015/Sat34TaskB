@@ -48,12 +48,12 @@ bool GameObjectManager::draw(const GameObjData& data) {
 	data.pObj->draw(*_constBuffers[data.bufferIndex].get());
 
 	switch (data.shapeType) {
-	case PolygonShapeType::Triangle:
+	case PolygonBase::ShapeType::Triangle:
 		_trianglePolyInstance.draw();
 
 		break;
 
-	case PolygonShapeType::Quad:
+	case PolygonBase::ShapeType::Quad:
 		_quadPolyInstance.draw();
 
 		break;
@@ -113,7 +113,7 @@ void GameObjectManager::checkDestroy() {
 	_isDestroyRequested = false;
 }
 
-void GameObjectManager::addObj(PolygonShapeType shapeType, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, std::initializer_list<ComponentBase*> components, std::wstring filePath) {
+void GameObjectManager::addObj(PolygonBase::ShapeType shapeType, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, std::initializer_list<ComponentBase*> components, std::wstring filePath) {
 	addObj<GameObject>(shapeType, pos, color, components, std::move(filePath));
 }
 

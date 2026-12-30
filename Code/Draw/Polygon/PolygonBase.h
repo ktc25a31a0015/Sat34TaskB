@@ -10,6 +10,8 @@ using Microsoft::WRL::ComPtr;
 
 class PolygonBase {
 public:
+	enum ShapeType { Triangle, Quad };
+
 	struct ConstBufferData {
 		DirectX::XMMATRIX _world{};
 		DirectX::XMFLOAT4 _color{};

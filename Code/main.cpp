@@ -99,7 +99,7 @@ public:
 		}
 
 		// 使用する全てのディスクリプタヒープの集約
-		if (!DescriptorHeap::instance().create(_swapChainInstance.getDesc().BufferCount, 1, 32)) {
+		if (!DescriptorHeap::instance().create(_swapChainInstance.getDesc().BufferCount, 1, 1024)) {
 			assert(false && "ディスクリプタヒープの作成に失敗しました。");
 
 			return false;
@@ -229,13 +229,13 @@ public:
 		}
 
 		// １つめのゲームオブジェクトの作成
-		gameObjMgr.addObj(PolygonShapeType::Triangle, { 1.0f, 0.f, -0.2f }, { 1, 1, 1, 0.5f }, { new CollisionComponent() }, L"second.png");
+		gameObjMgr.addObj(PolygonBase::ShapeType::Triangle, { 1.0f, 0.f, -0.2f }, { 1, 1, 1, 0.5f }, { new CollisionComponent() }, L"second.png");
 
 		// ２つめのゲームオブジェクトの作成
-		gameObjMgr.addObj(PolygonShapeType::Quad, { -0.2f, 0.f, 0.8f }, { 1, 1, 1, 1 }, {}, L"texture.png");
+		gameObjMgr.addObj(PolygonBase::ShapeType::Quad, { -0.2f, 0.f, 0.8f }, { 1, 1, 1, 1 }, {}, L"texture.png");
 
 		// ３つめのゲームオブジェクトの作成
-		gameObjMgr.addObj(PolygonShapeType::Quad, { -0.5f, 0.f, 0.3f }, { 1, 1, 1, 1 }, { new InputMoveComponent(), new ShotComponent(), new CollisionComponent() });
+		gameObjMgr.addObj(PolygonBase::ShapeType::Quad, { -0.5f, 0.f, 0.3f }, { 1, 1, 1, 1 }, { new InputMoveComponent(), new ShotComponent(), new CollisionComponent() });
 
 		return true;
 	}

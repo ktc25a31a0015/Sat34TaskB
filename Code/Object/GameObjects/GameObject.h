@@ -135,12 +135,11 @@ public:
 
 	// 削除申請
 	bool isDestroyRequested() const noexcept { return _destroyRequested; }
+	void requestDestroy();
 
 protected:
 	// 派生先に生成完了を知らせるためのイベント
 	virtual void onCreated() {}
-
-	void requestDestroy();
 
 private:
 	// クォータニオンをオイラー角に変換

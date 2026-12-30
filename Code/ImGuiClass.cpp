@@ -144,7 +144,24 @@ void ImGuiClass::update(ID3D12GraphicsCommandList* commandList) {
 	ImGui::SetNextWindowSize({ 360.f, 640.f });
 	ImGui::Begin("Hierarchy", (bool*)false, ImGuiWindowFlags_NoResize);
 	{
-		ImGui::BeginChild(ImGui::GetID((void*)0), { 340.f, 600.f }, ImGuiWindowFlags_NoTitleBar);
+		if (ImGui::Button("Remove")) { // 選択オブジェの削除
+			if (currObjId.has_value()) {
+				GameObject* obj = gameObjMgr.findObjById(currObjId.value());
+				if (obj) {
+					obj->requestDestroy();
+				}
+
+				currObjId = std::nullopt;
+			}
+		}
+		ImGui::SameLine();
+		if (ImGui::Button("Add")) { // オブジェの新規作成
+			gameObjMgr.addObj(PolygonBase::ShapeType::Quad, { 0.f, 0.f, 0.f }, { 1.f, 1.f, 1.f, 1.f }, {});
+			// オブジェを新規作成したとき、ヒエラルキー上の選択対象を新しいものに変更する
+			currObjId = gameObjMgr.generatedCount() - 1;
+		}
+
+		ImGui::BeginChild(ImGui::GetID((void*)0), { 343.f, 580.f }, ImGuiWindowFlags_NoTitleBar);
 		if (objects.size() > 0) {
 			for (GameObject* obj : objects) {
 				if (!obj) continue;
@@ -220,6 +237,9 @@ void ImGuiClass::update(ID3D12GraphicsCommandList* commandList) {
 			if (ImGuiComboWString("Texture ## Inspector", currTexId, texMgr.texturePaths)) {
 				obj->setTexture(std::wstring(texMgr.texturePaths[currTexId]));
 			}
+		}
+		else {
+			currObjId = std::nullopt;
 		}
 	}
 	ImGui::End();

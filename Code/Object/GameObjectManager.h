@@ -22,8 +22,6 @@ namespace {
 	constexpr UINT bufferSize = sizeof(PolygonBase::ConstBufferData);
 }
 
-enum PolygonShapeType { Triangle, Quad };
-
 class GameObjectManager final : public Singleton<GameObjectManager> {
 	friend class Singleton<GameObjectManager>;
 
@@ -34,10 +32,10 @@ private:
 private:
 	struct GameObjData {
 		std::unique_ptr<GameObject> pObj;
-		PolygonShapeType shapeType;
+		PolygonBase::ShapeType shapeType;
 		UINT bufferIndex;
 
-		GameObjData(std::unique_ptr<GameObject>&& obj, PolygonShapeType shapeType, UINT bufferIndex)
+		GameObjData(std::unique_ptr<GameObject>&& obj, PolygonBase::ShapeType shapeType, UINT bufferIndex)
 			: pObj(std::move(obj))
 			, shapeType(shapeType)
 			, bufferIndex(bufferIndex) {}
@@ -82,10 +80,12 @@ public:
 	void update();
 
 	template<std::derived_from<GameObject> T>
-	void addObj(PolygonShapeType shapeType, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, std::initializer_list<ComponentBase*> components, std::wstring filePath = L"default.png");
-	void addObj(PolygonShapeType shapeType, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, std::initializer_list<ComponentBase*> components, std::wstring filePath = L"default.png");
+	void addObj(PolygonBase::ShapeType shapeType, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, std::initializer_list<ComponentBase*> components, std::wstring filePath = L"default.png");
+	void addObj(PolygonBase::ShapeType shapeType, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, std::initializer_list<ComponentBase*> components, std::wstring filePath = L"default.png");
 
 	void requestDestroy() { _isDestroyRequested = true; }
+
+	UINT generatedCount() const noexcept { return _generatedCount; }
 
 	std::vector<GameObject*> getAllObjs();
 	GameObject* findObjById(GameObjectId id) noexcept;
@@ -102,7 +102,7 @@ private:
 };
 
 template<std::derived_from<GameObject> T>
-void GameObjectManager::addObj(PolygonShapeType shapeType, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, std::initializer_list<ComponentBase*> components, std::wstring filePath) {
+void GameObjectManager::addObj(PolygonBase::ShapeType shapeType, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, std::initializer_list<ComponentBase*> components, std::wstring filePath) {
 	if (!isValid()) return;
 
 	UINT objCount = _objects.size();
