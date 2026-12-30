@@ -187,7 +187,7 @@ public:
 		commandList.reset(_commandAllocatorInstance[0]);
 
 		// 全てのテクスチャの生成
-		if (!texMgr.createAll(2, { L"default.png", L"texture.png", L"second.png"})) {
+		if (!texMgr.createAll(2)) {
 			assert(false && "いずれかのテクスチャの読み込みに失敗しました");
 
 			return false;

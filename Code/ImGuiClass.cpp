@@ -6,6 +6,8 @@
 #include "DirectX/Device.h"
 #include "DirectX/SwapChain.h"
 
+#include "Draw/Texture/TextureManager.h"
+
 #include "Object/GameObjectManager.h"
 
 #include <backends/imgui_impl_dx12.h>
@@ -15,6 +17,56 @@
 #include <imgui.h>
 #include <numbers>
 #include <string>
+#include <windows.h>
+
+namespace {
+	std::string WStringToString(std::wstring oWString) {
+		// wstring -> SJIS
+		int iBufferSize = WideCharToMultiByte(CP_OEMCP, 0, oWString.c_str(), -1, (char*)NULL, 0, NULL, NULL);
+
+		// バッファの取得
+		CHAR* cpMultiByte = new CHAR[iBufferSize];
+
+		// wstring -> SJIS
+		WideCharToMultiByte(CP_OEMCP, 0, oWString.c_str(), -1, cpMultiByte, iBufferSize, NULL, NULL);
+
+		// string の生成
+		std::string oRet(cpMultiByte, cpMultiByte + iBufferSize - 1);
+
+		// バッファの破棄
+		delete[] cpMultiByte;
+
+		return oRet;
+	}
+
+	bool ImGuiComboWString(const char* label, int& currId, std::span<const std::wstring_view> items) {
+		bool changed = false;
+		std::string prev = (currId >= 0 && currId < static_cast<int>(items.size()))
+			? WStringToString(std::wstring(items[currId]))
+			: "";
+
+		if (ImGui::BeginCombo(label, prev.c_str())) {
+			for (int i = 0; i < static_cast<int>(items.size()); ++i) {
+				ImGui::PushID(i); // アイテムの名前を ID にしない
+				const bool isSelected = (currId == i);
+				std::string item = WStringToString(std::wstring(items[i]));
+
+				if (ImGui::Selectable(item.c_str(), isSelected)) {
+					currId = i;
+					changed = true;
+				}
+
+				if (isSelected) {
+					ImGui::SetItemDefaultFocus();
+				}
+				ImGui::PopID();
+			}
+			ImGui::EndCombo();
+		}
+
+		return changed;
+	}
+}
 
 bool ImGuiClass::initialize(HWND hwnd, CommandQueue commandQueue, UINT frameBuffer, UINT slotIndex) {
 	// Setup Dear ImGui context
@@ -82,8 +134,10 @@ void ImGuiClass::update(ID3D12GraphicsCommandList* commandList) {
 	ImGui::End();
 
 	auto& gameObjMgr = GameObjectManager::instance();
+	auto& texMgr = TextureManager::instance();
 
-	static std::optional<GameObjectId> currId{};
+	static std::optional<GameObjectId> currObjId{};
+	static int currTexId{};
 	const std::vector<GameObject*> objects = gameObjMgr.getAllObjs();
 
 	/* Hierarchy */
@@ -97,9 +151,10 @@ void ImGuiClass::update(ID3D12GraphicsCommandList* commandList) {
 
 				GameObjectId id = obj->getUniqueId();
 
-				if (!ImGui::Selectable(std::format("{} [{}]", obj->getClassName(), id).c_str(), id == currId)) continue;
+				if (!ImGui::Selectable(std::format("{} [{}]", obj->getClassName(), id).c_str(), id == currObjId)) continue;
 
-				currId = id;
+				currObjId = id;
+				currTexId = texMgr.findAt(obj->getTexture());
 			}
 		}
 		ImGui::EndChild();
@@ -109,12 +164,12 @@ void ImGuiClass::update(ID3D12GraphicsCommandList* commandList) {
 	/* Inspector */
 	ImGui::SetNextWindowSize({ 360.f, 640.f });
 	ImGui::Begin("Inspector", (bool*)false, ImGuiWindowFlags_NoResize);
-	if (currId.has_value()) {
-		GameObject* obj = gameObjMgr.findObjById(currId.value());
+	if (currObjId.has_value()) {
+		GameObject* obj = gameObjMgr.findObjById(currObjId.value());
 
 		if (obj) {
 			ImGui::SetWindowFontScale(1.5f);
-			ImGui::Text(std::format("{} [{}]", obj->getClassName(), currId.value()).c_str());
+			ImGui::Text(std::format("{} [{}]", obj->getClassName(), currObjId.value()).c_str());
 			ImGui::SetWindowFontScale(1.f);
 
 			DirectX::XMFLOAT3 pos   = obj->getPosition();
@@ -159,6 +214,11 @@ void ImGuiClass::update(ID3D12GraphicsCommandList* commandList) {
 			// 色
 			if (ImGui::ColorEdit4("Color ## Inspector", colorArray)) {
 				obj->setColor({ colorArray[0], colorArray[1], colorArray[2], colorArray[3] });
+			}
+
+			// テクスチャ
+			if (ImGuiComboWString("Texture ## Inspector", currTexId, texMgr.texturePaths)) {
+				obj->setTexture(std::wstring(texMgr.texturePaths[currTexId]));
 			}
 		}
 	}

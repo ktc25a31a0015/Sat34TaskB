@@ -5,7 +5,6 @@
 #include "../Draw/Polygon/PolygonBase.h"
 #include "../Draw/Polygon/QuadPolygon.h"
 #include "../Draw/Polygon/TrianglePolygon.h"
-#include "../Draw/Texture/TextureManager.h"
 #include "../Object/Camera.h"
 #include "../Singleton.h"
 #include "./GameObjects/GameObject.h"
@@ -133,13 +132,9 @@ void GameObjectManager::addObj(PolygonShapeType shapeType, DirectX::XMFLOAT3 pos
 		_constBuffers.emplace_back(std::move(buffer));
 	}
 
-	// テクスチャハンドルを取得
-	const auto texGpuHandle =
-		TextureManager::instance().getTexture(std::move(filePath)).getGpuHandle();
-
 	// ゲームオブジェクトの生成
 	std::unique_ptr<GameObject> object = std::make_unique<T>();
-	if (!object->create(_generatedCount++, pos, color, texGpuHandle)) {
+	if (!object->create(_generatedCount++, pos, color, std::move(filePath))) {
 		assert(false && "GameObject の生成に失敗しました");
 
 		return;

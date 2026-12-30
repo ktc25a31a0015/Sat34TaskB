@@ -1,15 +1,18 @@
 #include "TextureManager.h"
 
 #include <cassert>
+#include <stdexcept>
 
 namespace {
 	const std::wstring folderPath = L"Assets/Textures/";
 }
 
-bool TextureManager::createAll(UINT startSlotIndex, std::initializer_list<std::wstring> filePaths) {
+bool TextureManager::createAll(UINT startSlotIndex) {
 	_textureMap.clear();
 
-	for (auto& filePath : filePaths) {
+	for (auto& pathView : texturePaths) {
+		std::wstring filePath(pathView);
+
 		Texture texture{};
 		if (!texture.create(std::wstring(folderPath + filePath).data(), startSlotIndex + _textureCount)) {
 			assert(false && "テクスチャの生成に失敗しました");
@@ -25,12 +28,23 @@ bool TextureManager::createAll(UINT startSlotIndex, std::initializer_list<std::w
 	return true;
 }
 
-const Texture& TextureManager::getTexture(std::wstring filePath) {
-	if (!_textureMap.contains(filePath)) {
-		assert(false && "テクスチャの取得に失敗しました");
+const Texture& TextureManager::getTexture(const std::wstring& filePath) {
+	const auto it = _textureMap.find(filePath);
 
-		return {};
+	if (it == _textureMap.end()) {
+		assert(false && "テクスチャの取得に失敗しました");
+		throw std::out_of_range("Texture not found");
 	}
 
-	return _textureMap[filePath];
+	return it->second;
+}
+
+int TextureManager::findAt(std::wstring_view filePath) {
+	for (int i = 0; i < texturePaths.size(); ++i) {
+		if (texturePaths[i] == filePath) return i;
+	}
+
+	assert(false && "未登録のテクスチャを指定しています");
+
+	return -1;
 }

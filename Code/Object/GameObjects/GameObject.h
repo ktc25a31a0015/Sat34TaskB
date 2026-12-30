@@ -3,12 +3,12 @@
 #include "../Components/ComponentBase.h"
 
 #include <concepts>
+#include <d3d12.h>
 #include <DirectXMath.h>
 #include <memory>
+#include <string>
 #include <typeindex>
 #include <unordered_map>
-#include <d3d12.h>
-#include <string>
 
 class ConstantBuffer;
 
@@ -36,7 +36,7 @@ public:
 	enum EulerOrder { XYZ, XZY, YXZ, YZX, ZXY, ZYX };
 
 private:
-	D3D12_GPU_DESCRIPTOR_HANDLE _texGpuHandle{};
+	std::wstring _texFilePath{};
 
 	DirectX::XMMATRIX _world = DirectX::XMMatrixIdentity();
 	DirectX::XMFLOAT3 _position		= { 0.0f, 0.0f, 0.0f };
@@ -62,7 +62,7 @@ public:
 	// クラスごとに設定できる名前を返す
 	virtual std::string_view getClassName() const noexcept { return "Game Object"; }
 
-	bool create(GameObjectId uniqueId, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, D3D12_GPU_DESCRIPTOR_HANDLE texGpuHandle) noexcept;
+	bool create(GameObjectId uniqueId, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, std::wstring texFilePath) noexcept;
 
 	// オブジェの描画
 	void draw(ConstantBuffer& buffer) noexcept;
@@ -116,7 +116,14 @@ public:
 	// カラーの変更
 	void setColor(DirectX::XMFLOAT4 color);
 
-	/* コンポーネント */
+	/* テクスチャ情報 */
+	// テクスチャのファイル名を取得
+	std::wstring_view getTexture() const noexcept { return _texFilePath; }
+
+	// テクスチャを設定
+	void setTexture(std::wstring filePath);
+
+	/* コンポーネント情報 */
 	// コンポーネントを指定して、オブジェに登録する
 	void addComponent(ComponentBase* component);
 

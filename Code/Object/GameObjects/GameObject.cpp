@@ -1,20 +1,21 @@
 #include "GameObject.h"
 
-#include "../../DirectX/ConstantBuffer.h"
-#include "../../Draw/Polygon/PolygonBase.h"
 #include "../../DirectX/CommandList.h"
+#include "../../DirectX/ConstantBuffer.h"
+
+#include "../../Draw/Polygon/PolygonBase.h"
+#include "../../Draw/Texture/TextureManager.h"
+
 #include "../GameObjectManager.h"
 
 #include <cmath>
 
-bool GameObject::create(GameObjectId uniqueId, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, D3D12_GPU_DESCRIPTOR_HANDLE texGpuHandle) noexcept {
+bool GameObject::create(GameObjectId uniqueId, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, std::wstring texFilePath) noexcept {
 	_uniqueId = uniqueId;
 
 	setPosition(pos);
-
 	setColor(color);
-
-	_texGpuHandle = texGpuHandle;
+	setTexture(std::move(texFilePath));
 
 	onCreated();
 
@@ -35,9 +36,10 @@ void GameObject::draw(ConstantBuffer& buffer) noexcept {
 	buffer.constantBuffer()->Map(0, nullptr, reinterpret_cast<void**>(&pData));
 	memcpy_s(pData, sizeof(data), &data, sizeof(data));
 	buffer.constantBuffer()->Unmap(0, nullptr);
-	commandList->SetGraphicsRootDescriptorTable(1, buffer.getGpuDescriptorHandle());
-
-	commandList->SetGraphicsRootDescriptorTable(2, _texGpuHandle);
+	commandList->SetGraphicsRootDescriptorTable(1,
+		buffer.getGpuDescriptorHandle());
+	commandList->SetGraphicsRootDescriptorTable(2,
+		TextureManager::instance().getTexture(_texFilePath).getGpuHandle());
 }
 
 void GameObject::update() noexcept {
@@ -92,6 +94,10 @@ void GameObject::setScale(DirectX::XMFLOAT3 scale) {
 void GameObject::setColor(DirectX::XMFLOAT4 color) {
 	_color = color;
 	_isOpaque = _color.w >= 1.f;
+}
+
+void GameObject::setTexture(std::wstring filePath) {
+	_texFilePath = filePath;
 }
 
 void GameObject::addComponent(ComponentBase* component) {
