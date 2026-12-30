@@ -41,7 +41,7 @@ private:
 		GameObjData(std::unique_ptr<GameObject>&& obj, PolygonShapeType shapeType, UINT bufferIndex)
 			: pObj(std::move(obj))
 			, shapeType(shapeType)
-			, bufferIndex(bufferIndex) { }
+			, bufferIndex(bufferIndex) {}
 
 		// コピーを明示的に禁止する
 		GameObjData(const GameObjData&) = delete;
@@ -58,6 +58,9 @@ private:
 
 	// 配置しはじめるスロット番号
 	UINT _startSlotIndex = 0;
+
+	// 今までのオブジェの生成数（加算のみ）
+	UINT _generatedCount = 0;
 
 	bool _isInitialized = false;
 	bool _isDestroyRequested = false;
@@ -85,7 +88,8 @@ public:
 
 	void requestDestroy() { _isDestroyRequested = true; }
 
-	std::vector<GameObject*> getAllObj();
+	std::vector<GameObject*> getAllObjs();
+	GameObject* findObjById(GameObjectId id) noexcept;
 
 	template<std::derived_from<ComponentBase> T>
 	std::vector<GameObject*> findAllCompInObj();
@@ -135,7 +139,7 @@ void GameObjectManager::addObj(PolygonShapeType shapeType, DirectX::XMFLOAT3 pos
 
 	// ゲームオブジェクトの生成
 	std::unique_ptr<GameObject> object = std::make_unique<T>();
-	if (!object->create(pos, color, texGpuHandle)) {
+	if (!object->create(_generatedCount++, pos, color, texGpuHandle)) {
 		assert(false && "GameObject の生成に失敗しました");
 
 		return;

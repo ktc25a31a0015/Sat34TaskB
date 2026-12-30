@@ -1,6 +1,9 @@
 #pragma once
 
+#include "Object/GameObjects/GameObject.h"
+
 #include <d3d12.h>
+#include <optional>
 
 class CommandQueue;
 

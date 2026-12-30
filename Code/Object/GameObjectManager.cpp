@@ -8,6 +8,7 @@ bool GameObjectManager::initialize(const UINT startSlotIndex) {
 	if (_isInitialized) return false;
 
 	_startSlotIndex = startSlotIndex;
+	_generatedCount = 0;
 
 	/* ポリゴン形状の作成 */
 	// 三角形ポリゴンの作成
@@ -116,12 +117,28 @@ void GameObjectManager::addObj(PolygonShapeType shapeType, DirectX::XMFLOAT3 pos
 	addObj<GameObject>(shapeType, pos, color, components, std::move(filePath));
 }
 
-std::vector<GameObject*> GameObjectManager::getAllObj() {
+std::vector<GameObject*> GameObjectManager::getAllObjs() {
 	std::vector<GameObject*> result{};
 
-	for (auto& obj : _objects) {
+	for (const auto& obj : _objects) {
+		if (!obj.pObj) continue;
+
 		result.emplace_back(obj.pObj.get());
 	}
 
+	std::sort(result.begin(), result.end(), [](GameObject* a, GameObject* b){
+		return a->getUniqueId() < b->getUniqueId();
+	});
+
 	return result;
+}
+
+GameObject* GameObjectManager::findObjById(GameObjectId id) noexcept {
+	const auto it = std::find_if(_objects.begin(), _objects.end(), [id](const GameObjData& data) {
+		return data.pObj && data.pObj->getUniqueId() == id;
+	});
+
+	if (it == _objects.end()) return nullptr;
+
+	return it->pObj.get();
 }

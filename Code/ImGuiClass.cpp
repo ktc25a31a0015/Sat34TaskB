@@ -7,13 +7,14 @@
 #include "DirectX/SwapChain.h"
 
 #include "Object/GameObjectManager.h"
-#include "Object/GameObjects/GameObject.h"
 
 #include <backends/imgui_impl_dx12.h>
 #include <backends/imgui_impl_win32.h>
-#include <imgui.h>
 #include <cassert>
+#include <format>
+#include <imgui.h>
 #include <numbers>
+#include <string>
 
 bool ImGuiClass::initialize(HWND hwnd, CommandQueue commandQueue, UINT frameBuffer, UINT slotIndex) {
 	// Setup Dear ImGui context
@@ -68,7 +69,7 @@ void ImGuiClass::update(ID3D12GraphicsCommandList* commandList) {
 	ImGui_ImplWin32_NewFrame();
 	ImGui::NewFrame();
 
-	// 任意の ImGui 関数の呼び出し
+	/* Debug Infomation */
 	ImGui::SetNextWindowSize({ 180.f, 80.f });
 	ImGui::Begin("Debug Info");
 	{
@@ -80,54 +81,85 @@ void ImGuiClass::update(ID3D12GraphicsCommandList* commandList) {
 	}
 	ImGui::End();
 
+	auto& gameObjMgr = GameObjectManager::instance();
+
+	static std::optional<GameObjectId> currId{};
+	const std::vector<GameObject*> objects = gameObjMgr.getAllObjs();
+
+	/* Hierarchy */
 	ImGui::SetNextWindowSize({ 360.f, 640.f });
-	ImGui::Begin("Inspector");
+	ImGui::Begin("Hierarchy", (bool*)false, ImGuiWindowFlags_NoResize);
 	{
-		GameObject* obj = GameObjectManager::instance().getAllObj()[0];
-		if (!obj) {
-			assert(false && "ImGui : GameObject is null.");
+		ImGui::BeginChild(ImGui::GetID((void*)0), { 340.f, 600.f }, ImGuiWindowFlags_NoTitleBar);
+		if (objects.size() > 0) {
+			for (GameObject* obj : objects) {
+				if (!obj) continue;
 
-			return;
+				GameObjectId id = obj->getUniqueId();
+
+				if (!ImGui::Selectable(std::format("{} [{}]", obj->getClassName(), id).c_str(), id == currId)) continue;
+
+				currId = id;
+			}
 		}
+		ImGui::EndChild();
+	}
+	ImGui::End();
 
-		DirectX::XMFLOAT3 pos = obj->getPosition();
-		DirectX::XMFLOAT3 euler = obj->getEuler();
-		DirectX::XMFLOAT3 scale = obj->getScale();
-		DirectX::XMFLOAT4 color = obj->getColor();
+	/* Inspector */
+	ImGui::SetNextWindowSize({ 360.f, 640.f });
+	ImGui::Begin("Inspector", (bool*)false, ImGuiWindowFlags_NoResize);
+	if (currId.has_value()) {
+		GameObject* obj = gameObjMgr.findObjById(currId.value());
 
-		float posArray[]		= { pos.x, pos.y, pos.z };
-		float rotArray[]		= { euler.x, euler.y, euler.z };
-		// 弧度法から度数法に変換
-		for (int i = 0; i < 3; ++i) {
-			rotArray[i] *= 180.f / std::numbers::pi_v<float>;
-		}
+		if (obj) {
+			ImGui::SetWindowFontScale(1.5f);
+			ImGui::Text(std::format("{} [{}]", obj->getClassName(), currId.value()).c_str());
+			ImGui::SetWindowFontScale(1.f);
 
-		float scaleArray[]		= { scale.x, scale.y, scale.z };
-		float colorArray[]		= { color.x, color.y, color.z, color.w };
+			DirectX::XMFLOAT3 pos   = obj->getPosition();
+			DirectX::XMFLOAT3 euler = obj->getEuler();
+			DirectX::XMFLOAT3 scale = obj->getScale();
+			DirectX::XMFLOAT4 color = obj->getColor();
 
-		// 位置
-		if (ImGui::DragFloat3("Position ## Inspector", posArray, 0.01f)) {
-			obj->setPosition({ posArray[0], posArray[1], posArray[2] });
-		}
-		
-		// 角度
-		if (ImGui::DragFloat3("Rotation ## Inspector", rotArray, 0.01f)) {
-			// 度数法から弧度法に変換
+			float posArray[] = { pos.x, pos.y, pos.z };
+			float rotArray[] = { euler.x, euler.y, euler.z };
+			// 弧度法から度数法に変換
 			for (int i = 0; i < 3; ++i) {
-				rotArray[i] *= std::numbers::pi_v<float> / 180.f;
+				rotArray[i] *= 180.f / std::numbers::pi_v<float>;
 			}
 
-			obj->setEuler({ rotArray[0], rotArray[1], rotArray[2] });
-		}
-		
-		// 大きさ
-		if (ImGui::DragFloat3("Scale ## Inspector", scaleArray, 0.01f)) {
-			obj->setScale({ scaleArray[0], scaleArray[1], scaleArray[2] });
-		}
+			float scaleArray[] = { scale.x, scale.y, scale.z };
+			float colorArray[] = { color.x, color.y, color.z, color.w };
 
-		// 色
-		if (ImGui::ColorEdit4("Color ## Inspector", colorArray)) {
-			obj->setColor({ colorArray[0], colorArray[1], colorArray[2], colorArray[3] });
+			ImGui::SeparatorText("Transform");
+
+			// 位置
+			if (ImGui::DragFloat3("Position ## Inspector", posArray, 0.01f)) {
+				obj->setPosition({ posArray[0], posArray[1], posArray[2] });
+			}
+
+			// 角度
+			if (ImGui::DragFloat3("Rotation ## Inspector", rotArray, 0.01f)) {
+				// 度数法から弧度法に変換
+				for (int i = 0; i < 3; ++i) {
+					rotArray[i] *= std::numbers::pi_v<float> / 180.f;
+				}
+
+				obj->setEuler({ rotArray[0], rotArray[1], rotArray[2] });
+			}
+
+			// 大きさ
+			if (ImGui::DragFloat3("Scale ## Inspector", scaleArray, 0.01f)) {
+				obj->setScale({ scaleArray[0], scaleArray[1], scaleArray[2] });
+			}
+
+			ImGui::SeparatorText("Draw");
+
+			// 色
+			if (ImGui::ColorEdit4("Color ## Inspector", colorArray)) {
+				obj->setColor({ colorArray[0], colorArray[1], colorArray[2], colorArray[3] });
+			}
 		}
 	}
 	ImGui::End();

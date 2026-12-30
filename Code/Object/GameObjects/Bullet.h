@@ -20,5 +20,7 @@ public:
 	void update() noexcept override;
 
 protected:
+	std::string_view getClassName() const noexcept override { return "Bullet"; }
+
 	void onCreated() override;
 };

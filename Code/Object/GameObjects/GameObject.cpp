@@ -7,7 +7,9 @@
 
 #include <cmath>
 
-bool GameObject::create(DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, D3D12_GPU_DESCRIPTOR_HANDLE texGpuHandle) noexcept {
+bool GameObject::create(GameObjectId uniqueId, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, D3D12_GPU_DESCRIPTOR_HANDLE texGpuHandle) noexcept {
+	_uniqueId = uniqueId;
+
 	setPosition(pos);
 
 	setColor(color);

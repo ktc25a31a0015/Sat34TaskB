@@ -1,7 +1,7 @@
 #include "Bullet.h"
 
 namespace {
-	constexpr std::chrono::milliseconds _lifetime{ 1000 };
+	constexpr std::chrono::milliseconds _lifetime{ 2000 };
 }
 
 void Bullet::update() noexcept {

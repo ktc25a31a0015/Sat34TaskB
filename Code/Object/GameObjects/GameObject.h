@@ -8,8 +8,11 @@
 #include <typeindex>
 #include <unordered_map>
 #include <d3d12.h>
+#include <string>
 
 class ConstantBuffer;
+
+using GameObjectId = unsigned int;
 
 class GameObject {
 public:
@@ -47,11 +50,19 @@ private:
 
 	std::unordered_map<std::type_index, std::unique_ptr<ComponentBase>> _components{}; // コンポーネントを名前で管理するためのクラス
 
+	GameObjectId _uniqueId = 0;
+
 	bool _isOpaque = true; // オブジェの色が不透明か
 	bool _destroyRequested = false;
 
 public:
-	bool create(DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, D3D12_GPU_DESCRIPTOR_HANDLE texGpuHandle) noexcept;
+	// 一意な ID を返す
+	GameObjectId getUniqueId() const noexcept { return _uniqueId; }
+
+	// クラスごとに設定できる名前を返す
+	virtual std::string_view getClassName() const noexcept { return "Game Object"; }
+
+	bool create(GameObjectId uniqueId, DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color, D3D12_GPU_DESCRIPTOR_HANDLE texGpuHandle) noexcept;
 
 	// オブジェの描画
 	void draw(ConstantBuffer& buffer) noexcept;
